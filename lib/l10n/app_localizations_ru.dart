@@ -138,7 +138,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get speedTest => 'Тест скорости';
 
   @override
-  String get statusTest => 'Тест пригодности к использованию';
+  String get statusTest => 'Тест задержки';
 
   @override
   String get selfhost => 'Селфхостинг';
@@ -2397,4 +2397,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get learnMore => 'Подробнее';
+
+  @override
+  String get bindToDefaultNic => 'Привязка к сети по умолчанию';
+
+  @override
+  String get bindToDefaultNicDesc => 'Привязать тесты узлов и API-трафик к сетевому интерфейсу по умолчанию. Отключите, если тесты узлов не работают. После изменения перезапустите приложение.';
 }

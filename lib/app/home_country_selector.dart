@@ -181,25 +181,23 @@ class _LocationSheet extends StatefulWidget {
   State<_LocationSheet> createState() => _LocationSheetState();
 }
 
+enum _LocationSortMode { none, speed, ping }
+
 class _LocationSheetState extends State<_LocationSheet>
     with SingleTickerProviderStateMixin {
+  static const _sortModeKey = 'locationSortMode';
   static const _sortBySpeedKey = 'locationSortBySpeed';
 
   late final TabController _tabController;
   List<String> _recentlyUsedCountries = [];
   SharedPreferences? _pref;
   bool _fetchOnce = false;
-  bool _testingAllUsable = false;
+  bool _testingAllLatency = false;
   bool _testingAllSpeed = false;
-  bool _sortBySpeed = false;
+  _LocationSortMode _sortMode = _LocationSortMode.none;
   final Set<String> _testingCountries = {};
   final Set<int> _testingServers = {};
   final Set<String> _testingHandlers = {};
-
-  /// Speeds used for sort while a test is in progress (avoids list jumping).
-  final Map<String, int> _sortSpeedByCountry = {};
-  final Map<int, int> _sortSpeedByServer = {};
-  final Map<String, int> _sortSpeedByHandler = {};
 
   int get _tabCount => widget.byHandlerEnabled ? 3 : 2;
 
@@ -224,12 +222,21 @@ class _LocationSheetState extends State<_LocationSheet>
   void _loadPrefs(SharedPreferences pref) {
     _pref = pref;
     _recentlyUsedCountries = pref.getStringList('recentlyUsedCountries') ?? [];
-    _sortBySpeed = pref.getBool(_sortBySpeedKey) ?? false;
+    final stored = pref.getString(_sortModeKey);
+    if (stored != null) {
+      _sortMode = _LocationSortMode.values.firstWhere(
+        (m) => m.name == stored,
+        orElse: () => _LocationSortMode.none,
+      );
+    } else if (pref.getBool(_sortBySpeedKey) ?? false) {
+      _sortMode = _LocationSortMode.speed;
+    }
   }
 
-  Future<void> _setSortBySpeed(bool value) async {
-    setState(() => _sortBySpeed = value);
-    await _pref?.setBool(_sortBySpeedKey, value);
+  Future<void> _toggleSortMode(_LocationSortMode mode) async {
+    final next = _sortMode == mode ? _LocationSortMode.none : mode;
+    setState(() => _sortMode = next);
+    await _pref?.setString(_sortModeKey, next.name);
   }
 
   Future<void> _saveRecentlyUsedCountries() async {
@@ -259,101 +266,40 @@ class _LocationSheetState extends State<_LocationSheet>
     return context.read<FetchResultProvider>().readFetchResultJson();
   }
 
-  void _pinCountrySortSpeed(String country) {
-    _sortSpeedByCountry.putIfAbsent(
-      country,
-      () => HandlerResultsStore.instance.forCountry(country).speed,
-    );
-  }
-
-  void _pinServerSortSpeed(int serverId) {
-    _sortSpeedByServer.putIfAbsent(
-      serverId,
-      () => HandlerResultsStore.instance.forServer(serverId).speed,
-    );
-  }
-
-  void _pinHandlerSortSpeed(String tag) {
-    _sortSpeedByHandler.putIfAbsent(
-      tag,
-      () => HandlerResultsStore.instance.forTag(tag).speed,
-    );
-  }
-
-  void _pinAllSortSpeeds() {
-    final result = context.read<FetchResultProvider>().fetchResult;
-    if (result == null) return;
-    for (final c in {
-      ...result.mains.map((e) => e.country),
-      ...result.fallbacks.map((e) => e.country),
-    }) {
-      if (c.isNotEmpty) _pinCountrySortSpeed(c);
-    }
-    for (final s in result.uniqueServers()) {
-      _pinServerSortSpeed(s.serverId);
-    }
-    for (final h in result.uniqueMainHandlers()) {
-      _pinHandlerSortSpeed(h.tag);
-    }
-  }
-
-  void _releaseUnusedSortPins() {
-    _sortSpeedByCountry.removeWhere(
-      (c, _) =>
-          !_testingCountries.contains(c) &&
-          !_testingAllUsable &&
-          !_testingAllSpeed,
-    );
-    _sortSpeedByServer.removeWhere(
-      (id, _) =>
-          !_testingServers.contains(id) &&
-          !_testingAllUsable &&
-          !_testingAllSpeed,
-    );
-    _sortSpeedByHandler.removeWhere(
-      (tag, _) =>
-          !_testingHandlers.contains(tag) &&
-          !_testingAllUsable &&
-          !_testingAllSpeed,
-    );
-  }
-
   int _sortSpeedForCountry(String country) =>
-      _sortSpeedByCountry[country] ??
       HandlerResultsStore.instance.forCountry(country).speed;
 
+  int _sortPingForCountry(String country) =>
+      HandlerResultsStore.instance.forCountry(country).ping;
+
   int _sortSpeedForServer(int serverId) =>
-      _sortSpeedByServer[serverId] ??
       HandlerResultsStore.instance.forServer(serverId).speed;
 
+  int _sortPingForServer(int serverId) =>
+      HandlerResultsStore.instance.forServer(serverId).ping;
+
   int _sortSpeedForHandler(String tag) =>
-      _sortSpeedByHandler[tag] ??
       HandlerResultsStore.instance.forTag(tag).speed;
 
-  Future<void> _runUsableTest() async {
-    if (_testingAllUsable) return;
+  int _sortPingForHandler(String tag) =>
+      HandlerResultsStore.instance.forTag(tag).ping;
+
+  Future<void> _runLatencyTest() async {
+    if (_testingAllLatency) return;
     final fetchResultJson = await _readFetchResultJson();
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
-    setState(() {
-      _testingAllUsable = true;
-      _pinAllSortSpeeds();
-    });
+    setState(() => _testingAllLatency = true);
     try {
       final runner = HandlerTestRunner(api: context.read<XApiClient>());
       await runner.testUsableAll(fetchResultJson);
     } on StateError catch (e) {
-      logger.w('usable test skipped', error: e);
+      logger.w('latency test skipped', error: e);
       if (mounted) snack(e.message);
     } catch (e) {
-      logger.e('usable test failed', error: e);
+      logger.e('latency test failed', error: e);
       if (mounted) snack(e.toString());
     } finally {
-      if (mounted) {
-        setState(() {
-          _testingAllUsable = false;
-          _releaseUnusedSortPins();
-        });
-      }
+      if (mounted) setState(() => _testingAllLatency = false);
     }
   }
 
@@ -361,10 +307,7 @@ class _LocationSheetState extends State<_LocationSheet>
     if (_testingAllSpeed) return;
     final fetchResultJson = await _readFetchResultJson();
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
-    setState(() {
-      _testingAllSpeed = true;
-      _pinAllSortSpeeds();
-    });
+    setState(() => _testingAllSpeed = true);
     try {
       final runner = HandlerTestRunner(api: context.read<XApiClient>());
       await runner.testSpeedAll(fetchResultJson);
@@ -378,12 +321,7 @@ class _LocationSheetState extends State<_LocationSheet>
       logger.e('speed test failed', error: e);
       if (mounted) snack(e.toString());
     } finally {
-      if (mounted) {
-        setState(() {
-          _testingAllSpeed = false;
-          _releaseUnusedSortPins();
-        });
-      }
+      if (mounted) setState(() => _testingAllSpeed = false);
     }
   }
 
@@ -391,15 +329,22 @@ class _LocationSheetState extends State<_LocationSheet>
     if (country.isEmpty || _testingCountries.contains(country)) return;
     final fetchResultJson = await _readFetchResultJson();
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
-    setState(() {
-      _pinCountrySortSpeed(country);
-      _testingCountries.add(country);
-    });
+    setState(() => _testingCountries.add(country));
     try {
       final runner = HandlerTestRunner(api: context.read<XApiClient>());
-      await runner.testUsableAll(fetchResultJson, country: country);
+      // Clear ping+speed once so the UI does not flash old values between phases.
+      await HandlerResultsStore.instance.clearResults(country: country);
+      await runner.testUsableAll(
+        fetchResultJson,
+        country: country,
+        clear: false,
+      );
       if (!mounted) return;
-      await runner.testSpeedAll(fetchResultJson, country: country);
+      await runner.testSpeedAll(
+        fetchResultJson,
+        country: country,
+        clear: false,
+      );
     } on StateError catch (e) {
       logger.w('country test skipped', error: e);
       if (mounted) snack(e.message);
@@ -407,12 +352,7 @@ class _LocationSheetState extends State<_LocationSheet>
       logger.e('country test failed', error: e);
       if (mounted) snack(e.toString());
     } finally {
-      if (mounted) {
-        setState(() {
-          _testingCountries.remove(country);
-          _releaseUnusedSortPins();
-        });
-      }
+      if (mounted) setState(() => _testingCountries.remove(country));
     }
   }
 
@@ -420,15 +360,21 @@ class _LocationSheetState extends State<_LocationSheet>
     if (serverId == 0 || _testingServers.contains(serverId)) return;
     final fetchResultJson = await _readFetchResultJson();
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
-    setState(() {
-      _pinServerSortSpeed(serverId);
-      _testingServers.add(serverId);
-    });
+    setState(() => _testingServers.add(serverId));
     try {
       final runner = HandlerTestRunner(api: context.read<XApiClient>());
-      await runner.testUsableAll(fetchResultJson, serverId: serverId);
+      await HandlerResultsStore.instance.clearResults(serverId: serverId);
+      await runner.testUsableAll(
+        fetchResultJson,
+        serverId: serverId,
+        clear: false,
+      );
       if (!mounted) return;
-      await runner.testSpeedAll(fetchResultJson, serverId: serverId);
+      await runner.testSpeedAll(
+        fetchResultJson,
+        serverId: serverId,
+        clear: false,
+      );
     } on StateError catch (e) {
       logger.w('server test skipped', error: e);
       if (mounted) snack(e.message);
@@ -436,12 +382,7 @@ class _LocationSheetState extends State<_LocationSheet>
       logger.e('server test failed', error: e);
       if (mounted) snack(e.toString());
     } finally {
-      if (mounted) {
-        setState(() {
-          _testingServers.remove(serverId);
-          _releaseUnusedSortPins();
-        });
-      }
+      if (mounted) setState(() => _testingServers.remove(serverId));
     }
   }
 
@@ -452,16 +393,23 @@ class _LocationSheetState extends State<_LocationSheet>
     final fetchResultJson = await _readFetchResultJson();
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
     setState(() {
-      _pinHandlerSortSpeed(tag);
-      _pinServerSortSpeed(serverId);
       _testingHandlers.add(tag);
       _testingServers.add(serverId);
     });
     try {
       final runner = HandlerTestRunner(api: context.read<XApiClient>());
-      await runner.testUsableAll(fetchResultJson, serverId: serverId);
+      await HandlerResultsStore.instance.clearResults(serverId: serverId);
+      await runner.testUsableAll(
+        fetchResultJson,
+        serverId: serverId,
+        clear: false,
+      );
       if (!mounted) return;
-      await runner.testSpeedAll(fetchResultJson, serverId: serverId);
+      await runner.testSpeedAll(
+        fetchResultJson,
+        serverId: serverId,
+        clear: false,
+      );
     } on StateError catch (e) {
       logger.w('handler test skipped', error: e);
       if (mounted) snack(e.message);
@@ -473,7 +421,6 @@ class _LocationSheetState extends State<_LocationSheet>
         setState(() {
           _testingHandlers.remove(tag);
           _testingServers.remove(serverId);
-          _releaseUnusedSortPins();
         });
       }
     }
@@ -494,19 +441,10 @@ class _LocationSheetState extends State<_LocationSheet>
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  l10n.selectLocation,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
               IconButton(
                 tooltip: l10n.statusTest,
-                onPressed: _testingAllUsable ? null : _runUsableTest,
-                icon: _testingAllUsable
+                onPressed: _testingAllLatency ? null : _runLatencyTest,
+                icon: _testingAllLatency
                     ? SizedBox(
                         width: 18,
                         height: 18,
@@ -515,7 +453,7 @@ class _LocationSheetState extends State<_LocationSheet>
                           color: colorScheme.primary,
                         ),
                       )
-                    : const Icon(Icons.network_check_rounded),
+                    : const Icon(Icons.timer_outlined),
               ),
               const SizedBox(width: 2),
               IconButton(
@@ -532,22 +470,26 @@ class _LocationSheetState extends State<_LocationSheet>
                       )
                     : const Icon(Icons.speed_rounded),
               ),
-              const SizedBox(width: 2),
-              IconButton(
-                tooltip: l10n.sort,
-                onPressed: () => _setSortBySpeed(!_sortBySpeed),
-                icon: Icon(
-                  Icons.sort_rounded,
-                  color: _sortBySpeed ? colorScheme.primary : null,
-                ),
+              const SizedBox(width: 4),
+              _LocationSortButton(
+                label: l10n.latency,
+                active: _sortMode == _LocationSortMode.ping,
+                onPressed: () => _toggleSortMode(_LocationSortMode.ping),
               ),
-              const VerticalDivider(width: 1),
+              const SizedBox(width: 12),
+              _LocationSortButton(
+                label: l10n.speed,
+                active: _sortMode == _LocationSortMode.speed,
+                onPressed: () => _toggleSortMode(_LocationSortMode.speed),
+              ),
+              const Spacer(),
               StatefulBuilder(
                 builder: (ctx, setState) {
                   if (_fetchOnce) {
                     return const SizedBox.shrink();
                   }
                   return IconButton(
+                    tooltip: l10n.dataRefresh,
                     onPressed: () {
                       setState(() {
                         _fetchOnce = true;
@@ -616,9 +558,10 @@ class _LocationSheetState extends State<_LocationSheet>
                         selectingByServer: selectingByPin,
                         recentlyUsedCountries: _recentlyUsedCountries,
                         onRememberCountry: _rememberCountry,
-                        sortBySpeed: _sortBySpeed,
+                        sortMode: _sortMode,
                         testingCountries: _testingCountries,
                         sortSpeedFor: _sortSpeedForCountry,
+                        sortPingFor: _sortPingForCountry,
                         onTest: _runCountryTest,
                       );
                       final serverTab = _ServerTab(
@@ -626,9 +569,10 @@ class _LocationSheetState extends State<_LocationSheet>
                         currentServerId: choice.handlerTag.isNotEmpty
                             ? 0
                             : choice.serverId,
-                        sortBySpeed: _sortBySpeed,
+                        sortMode: _sortMode,
                         testingServers: _testingServers,
                         sortSpeedFor: _sortSpeedForServer,
+                        sortPingFor: _sortPingForServer,
                         onTest: _runServerTest,
                       );
                       return TabBarView(
@@ -640,9 +584,10 @@ class _LocationSheetState extends State<_LocationSheet>
                             _HandlerTab(
                               fetchResult: p.fetchResult!,
                               currentHandlerTag: choice.handlerTag,
-                              sortBySpeed: _sortBySpeed,
+                              sortMode: _sortMode,
                               testingHandlers: _testingHandlers,
                               sortSpeedFor: _sortSpeedForHandler,
+                              sortPingFor: _sortPingForHandler,
                               onTest: _runHandlerTest,
                             ),
                         ],
@@ -673,6 +618,13 @@ class _LocationSheetState extends State<_LocationSheet>
   }
 }
 
+int _comparePingAsc(int a, int b) {
+  // Unknown (≤0) sorts last; otherwise lower ping first.
+  final ra = a <= 0 ? 1 << 30 : a;
+  final rb = b <= 0 ? 1 << 30 : b;
+  return ra.compareTo(rb);
+}
+
 class _CountryTab extends StatelessWidget {
   const _CountryTab({
     required this.fetchResult,
@@ -680,9 +632,10 @@ class _CountryTab extends StatelessWidget {
     required this.selectingByServer,
     required this.recentlyUsedCountries,
     required this.onRememberCountry,
-    required this.sortBySpeed,
+    required this.sortMode,
     required this.testingCountries,
     required this.sortSpeedFor,
+    required this.sortPingFor,
     required this.onTest,
   });
 
@@ -691,9 +644,10 @@ class _CountryTab extends StatelessWidget {
   final bool selectingByServer;
   final List<String> recentlyUsedCountries;
   final void Function(String country) onRememberCountry;
-  final bool sortBySpeed;
+  final _LocationSortMode sortMode;
   final Set<String> testingCountries;
   final int Function(String country) sortSpeedFor;
+  final int Function(String country) sortPingFor;
   final void Function(String country) onTest;
 
   @override
@@ -711,11 +665,20 @@ class _CountryTab extends StatelessWidget {
       currentCountryIsUnselectable = true;
     }
     final sortedCountries = allCountriesSet.toList();
-    if (sortBySpeed) {
+    if (sortMode == _LocationSortMode.speed) {
       sortedCountries.sort((a, b) {
         final speedA = sortSpeedFor(a);
         final speedB = sortSpeedFor(b);
         if (speedA != speedB) return speedB.compareTo(speedA);
+        return getLocalizedCountryName(
+          context,
+          a,
+        ).compareTo(getLocalizedCountryName(context, b));
+      });
+    } else if (sortMode == _LocationSortMode.ping) {
+      sortedCountries.sort((a, b) {
+        final cmp = _comparePingAsc(sortPingFor(a), sortPingFor(b));
+        if (cmp != 0) return cmp;
         return getLocalizedCountryName(
           context,
           a,
@@ -764,6 +727,7 @@ class _CountryTab extends StatelessWidget {
           metrics: index == 0
               ? null
               : HandlerResultsStore.instance.forCountry(country),
+          sortMode: sortMode,
           testing: index > 0 && testingCountries.contains(country),
           onTest: index == 0 ? null : () => onTest(country),
           onTap: currentUnavailable
@@ -787,17 +751,19 @@ class _ServerTab extends StatelessWidget {
   const _ServerTab({
     required this.fetchResult,
     required this.currentServerId,
-    required this.sortBySpeed,
+    required this.sortMode,
     required this.testingServers,
     required this.sortSpeedFor,
+    required this.sortPingFor,
     required this.onTest,
   });
 
   final FetchResult fetchResult;
   final int currentServerId;
-  final bool sortBySpeed;
+  final _LocationSortMode sortMode;
   final Set<int> testingServers;
   final int Function(int serverId) sortSpeedFor;
+  final int Function(int serverId) sortPingFor;
   final void Function(int serverId) onTest;
 
   @override
@@ -815,15 +781,22 @@ class _ServerTab extends StatelessWidget {
       ...servers,
     ];
 
-    if (sortBySpeed) {
+    if (sortMode == _LocationSortMode.speed ||
+        sortMode == _LocationSortMode.ping) {
       final pinned = currentUnavailable
           ? items.take(1).toList()
           : <({int serverId, String country, String remark})>[];
       final rest = currentUnavailable ? items.skip(1).toList() : items;
       rest.sort((a, b) {
-        final speedA = sortSpeedFor(a.serverId);
-        final speedB = sortSpeedFor(b.serverId);
-        if (speedA != speedB) return speedB.compareTo(speedA);
+        if (sortMode == _LocationSortMode.speed) {
+          final speedA = sortSpeedFor(a.serverId);
+          final speedB = sortSpeedFor(b.serverId);
+          if (speedA != speedB) return speedB.compareTo(speedA);
+        } else {
+          final cmp =
+              _comparePingAsc(sortPingFor(a.serverId), sortPingFor(b.serverId));
+          if (cmp != 0) return cmp;
+        }
         return a.serverId.compareTo(b.serverId);
       });
       items = [...pinned, ...rest];
@@ -862,6 +835,7 @@ class _ServerTab extends StatelessWidget {
           title: title,
           subtitle: server.remark.isEmpty ? null : server.remark,
           metrics: HandlerResultsStore.instance.forServer(server.serverId),
+          sortMode: sortMode,
           testing: testingServers.contains(server.serverId),
           onTest: unavailable ? null : () => onTest(server.serverId),
           onTap: unavailable
@@ -886,17 +860,19 @@ class _HandlerTab extends StatelessWidget {
   const _HandlerTab({
     required this.fetchResult,
     required this.currentHandlerTag,
-    required this.sortBySpeed,
+    required this.sortMode,
     required this.testingHandlers,
     required this.sortSpeedFor,
+    required this.sortPingFor,
     required this.onTest,
   });
 
   final FetchResult fetchResult;
   final String currentHandlerTag;
-  final bool sortBySpeed;
+  final _LocationSortMode sortMode;
   final Set<String> testingHandlers;
   final int Function(String tag) sortSpeedFor;
+  final int Function(String tag) sortPingFor;
   final void Function(String tag, int serverId) onTest;
 
   @override
@@ -941,7 +917,8 @@ class _HandlerTab extends StatelessWidget {
       ),
     ];
 
-    if (sortBySpeed) {
+    if (sortMode == _LocationSortMode.speed ||
+        sortMode == _LocationSortMode.ping) {
       final pinned = currentUnavailable
           ? items.take(1).toList()
           : <
@@ -955,9 +932,14 @@ class _HandlerTab extends StatelessWidget {
               })>[];
       final rest = currentUnavailable ? items.skip(1).toList() : items;
       rest.sort((a, b) {
-        final speedA = sortSpeedFor(a.tag);
-        final speedB = sortSpeedFor(b.tag);
-        if (speedA != speedB) return speedB.compareTo(speedA);
+        if (sortMode == _LocationSortMode.speed) {
+          final speedA = sortSpeedFor(a.tag);
+          final speedB = sortSpeedFor(b.tag);
+          if (speedA != speedB) return speedB.compareTo(speedA);
+        } else {
+          final cmp = _comparePingAsc(sortPingFor(a.tag), sortPingFor(b.tag));
+          if (cmp != 0) return cmp;
+        }
         return a.shortLabel.compareTo(b.shortLabel);
       });
       items = [...pinned, ...rest];
@@ -1004,6 +986,7 @@ class _HandlerTab extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           metrics: HandlerResultsStore.instance.forTag(handler.tag),
+          sortMode: sortMode,
           testing: testingHandlers.contains(handler.tag),
           onTest: unavailable
               ? null
@@ -1035,6 +1018,7 @@ class _SelectionTile extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.metrics,
+    this.sortMode = _LocationSortMode.none,
     this.onTest,
     this.testing = false,
   });
@@ -1046,6 +1030,7 @@ class _SelectionTile extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final AggregatedHandlerMetrics? metrics;
+  final _LocationSortMode sortMode;
   final VoidCallback? onTest;
   final bool testing;
 
@@ -1106,7 +1091,10 @@ class _SelectionTile extends StatelessWidget {
             if (metrics != null)
               Padding(
                 padding: const EdgeInsets.only(right: 8.0),
-                child: _HandlerMetricsTrailing(metrics: metrics!),
+                child: _HandlerMetricsTrailing(
+                  metrics: metrics!,
+                  sortMode: sortMode,
+                ),
               ),
             if (onTest != null)
               IconButton(
@@ -1141,14 +1129,19 @@ class _SelectionTile extends StatelessWidget {
 }
 
 class _HandlerMetricsTrailing extends StatelessWidget {
-  const _HandlerMetricsTrailing({required this.metrics});
+  const _HandlerMetricsTrailing({
+    required this.metrics,
+    this.sortMode = _LocationSortMode.none,
+  });
 
   final AggregatedHandlerMetrics metrics;
+  final _LocationSortMode sortMode;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final speedText = formatSpeedBytesPerSec(metrics.speed);
+    final pingText = formatPingMs(metrics.ping);
     final IconData usableIcon;
     final Color usableColor;
     switch (metrics.usable) {
@@ -1163,23 +1156,96 @@ class _HandlerMetricsTrailing extends StatelessWidget {
         usableColor = colorScheme.onSurface.withOpacity(0.35);
     }
 
+    final normalStyle = TextStyle(
+      fontSize: 12,
+      color: colorScheme.onSurface.withOpacity(0.70),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final highlightStyle = TextStyle(
+      fontSize: 12,
+      color: colorScheme.primary,
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+    final metricsColumn = <Widget>[
+      if (speedText.isNotEmpty)
+        Text(
+          speedText,
+          style: sortMode == _LocationSortMode.speed
+              ? highlightStyle
+              : normalStyle,
+        ),
+      if (pingText.isNotEmpty)
+        Text(
+          pingText,
+          style: sortMode == _LocationSortMode.ping
+              ? highlightStyle
+              : normalStyle,
+        ),
+    ];
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (metrics.usable != UsableStatus.unknown)
+        if (metrics.usable != UsableStatus.unknown) ...[
           Icon(usableIcon, size: 18, color: usableColor),
-        if (speedText.isNotEmpty) ...[
-          const SizedBox(width: 8),
-          Text(
-            speedText,
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurface.withOpacity(0.70),
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
+          if (metricsColumn.isNotEmpty) const SizedBox(width: 8),
         ],
+        if (metricsColumn.isNotEmpty)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: metricsColumn,
+          ),
       ],
+    );
+  }
+}
+
+class _LocationSortButton extends StatelessWidget {
+  const _LocationSortButton({
+    required this.label,
+    required this.active,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final color = active
+        ? colorScheme.primary
+        : colorScheme.onSurface.withOpacity(0.55);
+    return Tooltip(
+      message: '${l10n.sort}: $label',
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sort, size: 20, color: color),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  height: 1.1,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

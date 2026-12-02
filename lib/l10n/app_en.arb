@@ -42,7 +42,7 @@
   "preparing": "Preparing",
   "edit": "Edit",
   "speedTest": "Speed Test",
-  "statusTest": "Usable Test",
+  "statusTest": "Latency Test",
   "selfhost": "Selfhost",
   "free": "Free",
   "reconnecting": "Reconnecting",
@@ -993,5 +993,7 @@
   "announcements": "Notifications",
   "noAnnouncements": "No announcements yet",
   "failedToLoadAnnouncements": "Failed to load announcements",
-  "learnMore": "Learn more"
+  "learnMore": "Learn more",
+  "bindToDefaultNic": "Bind to default network",
+  "bindToDefaultNicDesc": "Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing."
 }

@@ -152,6 +152,18 @@ class GeneralSettingPage extends StatelessWidget {
               ),
               child: Tun46Setting(),
             ),
+            if (Platform.isAndroid) ...[
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.only(
+                  top: 10,
+                  bottom: 10,
+                  left: 16,
+                  right: 16,
+                ),
+                child: BindToDefaultNicSetting(),
+              ),
+            ],
           ],
         ),
       ),
@@ -221,6 +233,10 @@ class _Tun46SettingState extends State<Tun46Setting> {
       setting = TunConfig_TUN46Setting.FOUR_ONLY;
       context.read<SharedPreferences>().setTun46Setting(setting);
     }
+    if (Platform.isWindows && setting == TunConfig_TUN46Setting.FOUR_ONLY) {
+      setting = TunConfig_TUN46Setting.DYNAMIC;
+      context.read<SharedPreferences>().setTun46Setting(setting);
+    }
     _tun46Setting = setting;
   }
 
@@ -241,10 +257,11 @@ class _Tun46SettingState extends State<Tun46Setting> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final entries = <DropdownMenuEntry<TunConfig_TUN46Setting>>[
-      DropdownMenuEntry(
-        value: TunConfig_TUN46Setting.FOUR_ONLY,
-        label: l10n.tun46SettingIpv4Only,
-      ),
+      if (!Platform.isWindows)
+        DropdownMenuEntry(
+          value: TunConfig_TUN46Setting.FOUR_ONLY,
+          label: l10n.tun46SettingIpv4Only,
+        ),
       DropdownMenuEntry(
         value: TunConfig_TUN46Setting.BOTH,
         label: l10n.tun46SettingIpv4AndIpv6,
@@ -446,6 +463,59 @@ class _StartOnBootSettingState extends State<StartOnBootSetting> {
 //     );
 //   }
 // }
+
+class BindToDefaultNicSetting extends StatefulWidget {
+  const BindToDefaultNicSetting({super.key});
+
+  @override
+  State<BindToDefaultNicSetting> createState() =>
+      _BindToDefaultNicSettingState();
+}
+
+class _BindToDefaultNicSettingState extends State<BindToDefaultNicSetting> {
+  bool _bindToDefaultNic = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindToDefaultNic = context.read<SharedPreferences>().bindToDefaultNic;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context)!.bindToDefaultNic,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            Switch(
+              value: _bindToDefaultNic,
+              onChanged: (value) {
+                context.read<SharedPreferences>().setBindToDefaultNic(value);
+                setState(() {
+                  _bindToDefaultNic = value;
+                });
+              },
+            ),
+          ],
+        ),
+        const Gap(10),
+        Text(
+          AppLocalizations.of(context)!.bindToDefaultNicDesc,
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class AlwaysOnSetting extends StatefulWidget {
   const AlwaysOnSetting({super.key});

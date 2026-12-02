@@ -2,7 +2,7 @@
 
 **UmiVPN** 是一款免费VPN、梯子。一键启动，永不失联，适合日常 **科学上网** 与 **翻墙**。
 
-> 官网：[www.umivpn.com](https://www.umivpn.com) 其余均为仿冒网站
+> 官网：[www.umivpn.com](https://www.umivpn.com)
 
 UmiVPN is a free VPN for Windows, macOS, iOS, and Android. 
 
@@ -22,7 +22,7 @@ UmiVPN is a free VPN for Windows, macOS, iOS, and Android.
 
 ## 下载免费 VPN（UmiVPN）
 
-前往官网下载页选择对应系统：[https://www.umivpn.com/zh#downloads](https://www.umivpn.com/zh#downloads)
+前往官网下载页选择对应系统：[https://www.umivpn.com/zh#download](https://www.umivpn.com/zh#downloads)
 
 
 ## 使用方法
@@ -46,7 +46,7 @@ UmiVPN is a free VPN for Windows, macOS, iOS, and Android.
 
 - **禁止种子下载**：种子流量会直接发出，不经过 VPN 隧道
 - 仅第一个账号可以使用免费套餐
-- 官方网站只有 [www.umivpn.com](https://www.umivpn.com) 请警惕仿冒站
+- 官方网站 [www.umivpn.com](https://www.umivpn.com) 
 
 ## 常见问题
 
@@ -60,7 +60,7 @@ UmiVPN is a free VPN for Windows, macOS, iOS, and Android.
 不会。无日志政策，不记录网络活动或浏览历史。
 
 **支持哪些系统？**  
-Windows、macOS、iOS、Android。下载见上文或 [官网下载页](https://www.umivpn.com/zh#downloads)。
+Windows、macOS、iOS、Android。下载见上文或 [官网下载页](https://www.umivpn.net/zh/download)。
 
 ## 相关链接
 

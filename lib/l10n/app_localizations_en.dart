@@ -138,7 +138,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speedTest => 'Speed Test';
 
   @override
-  String get statusTest => 'Usable Test';
+  String get statusTest => 'Latency Test';
 
   @override
   String get selfhost => 'Selfhost';
@@ -2397,4 +2397,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnMore => 'Learn more';
+
+  @override
+  String get bindToDefaultNic => 'Bind to default network';
+
+  @override
+  String get bindToDefaultNicDesc => 'Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing.';
 }

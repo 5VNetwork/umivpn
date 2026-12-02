@@ -358,7 +358,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusTest.
   ///
   /// In en, this message translates to:
-  /// **'Usable Test'**
+  /// **'Latency Test'**
   String get statusTest;
 
   /// No description provided for @selfhost.
@@ -4536,6 +4536,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn more'**
   String get learnMore;
+
+  /// No description provided for @bindToDefaultNic.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind to default network'**
+  String get bindToDefaultNic;
+
+  /// No description provided for @bindToDefaultNicDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing.'**
+  String get bindToDefaultNicDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -138,7 +138,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speedTest => '速度测试';
 
   @override
-  String get statusTest => '可用测试';
+  String get statusTest => '延迟测试';
 
   @override
   String get selfhost => '自建';
@@ -2347,4 +2347,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get learnMore => '了解更多';
+
+  @override
+  String get bindToDefaultNic => '绑定默认网卡';
+
+  @override
+  String get bindToDefaultNicDesc => '将节点测试和 API 流量绑定到默认网络接口。如果遇到节点测试全部失败的问题，请关闭此选项。更改后需重启应用。';
 }
