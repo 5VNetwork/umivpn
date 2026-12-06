@@ -189,6 +189,9 @@ class _LocationSheetState extends State<_LocationSheet>
   static const _sortBySpeedKey = 'locationSortBySpeed';
 
   late final TabController _tabController;
+  final _countryTabKey = GlobalKey<_CountryTabState>();
+  final _serverTabKey = GlobalKey<_ServerTabState>();
+  final _handlerTabKey = GlobalKey<_HandlerTabState>();
   List<String> _recentlyUsedCountries = [];
   SharedPreferences? _pref;
   bool _fetchOnce = false;
@@ -200,6 +203,35 @@ class _LocationSheetState extends State<_LocationSheet>
   final Set<String> _testingHandlers = {};
 
   int get _tabCount => widget.byHandlerEnabled ? 3 : 2;
+
+  int _tabForChoice(Choice choice) {
+    if (widget.byHandlerEnabled && choice.handlerTag.isNotEmpty) return 2;
+    if (choice.serverId != 0) return 1;
+    return 0;
+  }
+
+  Future<void> _jumpToSelected() async {
+    final choice = context.read<ChoiceCubit>().state;
+    final targetTab = _tabForChoice(choice).clamp(0, _tabCount - 1);
+    if (_tabController.index != targetTab) {
+      _tabController.animateTo(targetTab);
+      await Future<void>.delayed(kTabScrollDuration);
+      if (!mounted) return;
+    }
+    // Wait until the target tab has laid out its selected tile.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    switch (targetTab) {
+      case 0:
+        await _countryTabKey.currentState?.scrollToSelected();
+      case 1:
+        await _serverTabKey.currentState?.scrollToSelected();
+      case 2:
+        await _handlerTabKey.currentState?.scrollToSelected();
+    }
+  }
 
   @override
   void initState() {
@@ -482,6 +514,11 @@ class _LocationSheetState extends State<_LocationSheet>
                 active: _sortMode == _LocationSortMode.speed,
                 onPressed: () => _toggleSortMode(_LocationSortMode.speed),
               ),
+              IconButton(
+                tooltip: l10n.jumpToSelected,
+                onPressed: _jumpToSelected,
+                icon: const Icon(Icons.my_location_outlined),
+              ),
               const Spacer(),
               StatefulBuilder(
                 builder: (ctx, setState) {
@@ -553,6 +590,7 @@ class _LocationSheetState extends State<_LocationSheet>
                           (widget.byHandlerEnabled &&
                               choice.handlerTag.isNotEmpty);
                       final countryTab = _CountryTab(
+                        key: _countryTabKey,
                         fetchResult: p.fetchResult!,
                         currentCountry: choice.country,
                         selectingByServer: selectingByPin,
@@ -565,6 +603,7 @@ class _LocationSheetState extends State<_LocationSheet>
                         onTest: _runCountryTest,
                       );
                       final serverTab = _ServerTab(
+                        key: _serverTabKey,
                         fetchResult: p.fetchResult!,
                         currentServerId: choice.handlerTag.isNotEmpty
                             ? 0
@@ -582,6 +621,7 @@ class _LocationSheetState extends State<_LocationSheet>
                           serverTab,
                           if (widget.byHandlerEnabled)
                             _HandlerTab(
+                              key: _handlerTabKey,
                               fetchResult: p.fetchResult!,
                               currentHandlerTag: choice.handlerTag,
                               sortMode: _sortMode,
@@ -625,8 +665,45 @@ int _comparePingAsc(int a, int b) {
   return ra.compareTo(rb);
 }
 
-class _CountryTab extends StatelessWidget {
+/// Scroll helpers for location-sheet lists.
+///
+/// Tabs use [SingleChildScrollView] + [Column] (not [ListView]) so every tile
+/// is laid out and [Scrollable.ensureVisible] can reach off-screen selections.
+mixin _ScrollToSelectedMixin<T extends StatefulWidget> on State<T> {
+  final scrollController = ScrollController();
+  final currentKey = GlobalKey();
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> scrollToSelected() async {
+    Future<void> ensure() async {
+      final ctx = currentKey.currentContext;
+      if (ctx == null) return;
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+        alignment: 0.2,
+      );
+    }
+
+    if (currentKey.currentContext != null) {
+      await ensure();
+      return;
+    }
+    // Tab may have just mounted after a tab switch.
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) await ensure();
+  }
+}
+
+class _CountryTab extends StatefulWidget {
   const _CountryTab({
+    super.key,
     required this.fetchResult,
     required this.currentCountry,
     required this.selectingByServer,
@@ -651,33 +728,41 @@ class _CountryTab extends StatelessWidget {
   final void Function(String country) onTest;
 
   @override
+  State<_CountryTab> createState() => _CountryTabState();
+}
+
+class _CountryTabState extends State<_CountryTab>
+    with _ScrollToSelectedMixin<_CountryTab> {
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final mainCountries = fetchResult.mains.map((e) => e.country);
-    final fallbackCountries = fetchResult.fallbacks.map((e) => e.country);
+    final mainCountries = widget.fetchResult.mains.map((e) => e.country);
+    final fallbackCountries =
+        widget.fetchResult.fallbacks.map((e) => e.country);
     final allCountries = [...mainCountries, ...fallbackCountries];
     final allCountriesSet = allCountries.toSet();
     bool currentCountryIsUnselectable = false;
-    if (!selectingByServer &&
-        currentCountry.isNotEmpty &&
-        !allCountriesSet.contains(currentCountry)) {
-      allCountriesSet.add(currentCountry);
+    if (!widget.selectingByServer &&
+        widget.currentCountry.isNotEmpty &&
+        !allCountriesSet.contains(widget.currentCountry)) {
+      allCountriesSet.add(widget.currentCountry);
       currentCountryIsUnselectable = true;
     }
     final sortedCountries = allCountriesSet.toList();
-    if (sortMode == _LocationSortMode.speed) {
+    if (widget.sortMode == _LocationSortMode.speed) {
       sortedCountries.sort((a, b) {
-        final speedA = sortSpeedFor(a);
-        final speedB = sortSpeedFor(b);
+        final speedA = widget.sortSpeedFor(a);
+        final speedB = widget.sortSpeedFor(b);
         if (speedA != speedB) return speedB.compareTo(speedA);
         return getLocalizedCountryName(
           context,
           a,
         ).compareTo(getLocalizedCountryName(context, b));
       });
-    } else if (sortMode == _LocationSortMode.ping) {
+    } else if (widget.sortMode == _LocationSortMode.ping) {
       sortedCountries.sort((a, b) {
-        final cmp = _comparePingAsc(sortPingFor(a), sortPingFor(b));
+        final cmp =
+            _comparePingAsc(widget.sortPingFor(a), widget.sortPingFor(b));
         if (cmp != 0) return cmp;
         return getLocalizedCountryName(
           context,
@@ -686,69 +771,81 @@ class _CountryTab extends StatelessWidget {
       });
     } else {
       sortedCountries.sort((a, b) {
-        if (recentlyUsedCountries.contains(a)) {
+        if (widget.recentlyUsedCountries.contains(a)) {
           return -1;
         }
-        if (recentlyUsedCountries.contains(b)) {
+        if (widget.recentlyUsedCountries.contains(b)) {
           return 1;
         }
         return 0;
       });
     }
 
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: sortedCountries.length + 1,
-      itemBuilder: (ctx, index) {
-        String country = '';
-        if (index != 0) {
-          country = sortedCountries[index - 1];
-        }
-        final isCurrent = !selectingByServer && country == currentCountry;
-        final title = index == 0
-            ? AppLocalizations.of(context)!.auto
-            : getLocalizedCountryName(context, country);
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Column(
+        children: [
+          for (var index = 0; index < sortedCountries.length + 1; index++)
+            _buildCountryTile(
+              context: context,
+              colorScheme: colorScheme,
+              index: index,
+              country: index == 0 ? '' : sortedCountries[index - 1],
+              currentCountryIsUnselectable: currentCountryIsUnselectable,
+            ),
+        ],
+      ),
+    );
+  }
 
-        late Widget icon;
-        if (index == 0) {
-          icon = Icon(Icons.language, size: 28, color: colorScheme.onSurface);
-        } else {
-          icon = getCountryIcon(country, height: 28, width: 28);
-        }
+  Widget _buildCountryTile({
+    required BuildContext context,
+    required ColorScheme colorScheme,
+    required int index,
+    required String country,
+    required bool currentCountryIsUnselectable,
+  }) {
+    final isCurrent =
+        !widget.selectingByServer && country == widget.currentCountry;
+    final title = index == 0
+        ? AppLocalizations.of(context)!.auto
+        : getLocalizedCountryName(context, country);
+    final icon = index == 0
+        ? Icon(Icons.language, size: 28, color: colorScheme.onSurface)
+        : getCountryIcon(country, height: 28, width: 28);
+    final currentUnavailable =
+        index > 0 && isCurrent && currentCountryIsUnselectable;
 
-        final currentUnavailable =
-            index > 0 && isCurrent && currentCountryIsUnselectable;
-
-        return _SelectionTile(
-          isCurrent: isCurrent,
-          currentUnavailable: currentUnavailable,
-          icon: icon,
-          title: title,
-          metrics: index == 0
-              ? null
-              : HandlerResultsStore.instance.forCountry(country),
-          sortMode: sortMode,
-          testing: index > 0 && testingCountries.contains(country),
-          onTest: index == 0 ? null : () => onTest(country),
-          onTap: currentUnavailable
-              ? null
-              : () async {
-                  if (!isCurrent || selectingByServer) {
-                    onRememberCountry(country);
-                    await context.read<ChoiceCubit>().changeCountry(country);
-                  }
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-        );
-      },
+    return _SelectionTile(
+      key: isCurrent ? currentKey : null,
+      isCurrent: isCurrent,
+      currentUnavailable: currentUnavailable,
+      icon: icon,
+      title: title,
+      metrics: index == 0
+          ? null
+          : HandlerResultsStore.instance.forCountry(country),
+      sortMode: widget.sortMode,
+      testing: index > 0 && widget.testingCountries.contains(country),
+      onTest: index == 0 ? null : () => widget.onTest(country),
+      onTap: currentUnavailable
+          ? null
+          : () async {
+              if (!isCurrent || widget.selectingByServer) {
+                widget.onRememberCountry(country);
+                await context.read<ChoiceCubit>().changeCountry(country);
+              }
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
+            },
     );
   }
 }
 
-class _ServerTab extends StatelessWidget {
+class _ServerTab extends StatefulWidget {
   const _ServerTab({
+    super.key,
     required this.fetchResult,
     required this.currentServerId,
     required this.sortMode,
@@ -767,34 +864,42 @@ class _ServerTab extends StatelessWidget {
   final void Function(int serverId) onTest;
 
   @override
+  State<_ServerTab> createState() => _ServerTabState();
+}
+
+class _ServerTabState extends State<_ServerTab>
+    with _ScrollToSelectedMixin<_ServerTab> {
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final servers = fetchResult.uniqueServers();
+    final servers = widget.fetchResult.uniqueServers();
     final currentUnavailable =
-        currentServerId != 0 &&
-        !servers.any((s) => s.serverId == currentServerId);
+        widget.currentServerId != 0 &&
+        !servers.any((s) => s.serverId == widget.currentServerId);
 
     var items = <({int serverId, String country, String remark})>[
       if (currentUnavailable)
-        (serverId: currentServerId, country: '', remark: ''),
+        (serverId: widget.currentServerId, country: '', remark: ''),
       ...servers,
     ];
 
-    if (sortMode == _LocationSortMode.speed ||
-        sortMode == _LocationSortMode.ping) {
+    if (widget.sortMode == _LocationSortMode.speed ||
+        widget.sortMode == _LocationSortMode.ping) {
       final pinned = currentUnavailable
           ? items.take(1).toList()
           : <({int serverId, String country, String remark})>[];
       final rest = currentUnavailable ? items.skip(1).toList() : items;
       rest.sort((a, b) {
-        if (sortMode == _LocationSortMode.speed) {
-          final speedA = sortSpeedFor(a.serverId);
-          final speedB = sortSpeedFor(b.serverId);
+        if (widget.sortMode == _LocationSortMode.speed) {
+          final speedA = widget.sortSpeedFor(a.serverId);
+          final speedB = widget.sortSpeedFor(b.serverId);
           if (speedA != speedB) return speedB.compareTo(speedA);
         } else {
-          final cmp =
-              _comparePingAsc(sortPingFor(a.serverId), sortPingFor(b.serverId));
+          final cmp = _comparePingAsc(
+            widget.sortPingFor(a.serverId),
+            widget.sortPingFor(b.serverId),
+          );
           if (cmp != 0) return cmp;
         }
         return a.serverId.compareTo(b.serverId);
@@ -812,52 +917,71 @@ class _ServerTab extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: items.length,
-      itemBuilder: (ctx, index) {
-        final server = items[index];
-        final isCurrent = server.serverId == currentServerId;
-        final unavailable = isCurrent && currentUnavailable;
-        final countryName = server.country.isEmpty
-            ? ''
-            : getLocalizedCountryName(context, server.country);
-        final title = countryName.isEmpty
-            ? '${l10n.server} ${server.serverId}'
-            : '$countryName · ${server.serverId}';
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Column(
+        children: [
+          for (final server in items)
+            _buildServerTile(
+              context: context,
+              colorScheme: colorScheme,
+              l10n: l10n,
+              server: server,
+              currentUnavailable: currentUnavailable,
+            ),
+        ],
+      ),
+    );
+  }
 
-        return _SelectionTile(
-          isCurrent: isCurrent,
-          currentUnavailable: unavailable,
-          icon: server.country.isEmpty
-              ? Icon(Icons.dns_outlined, size: 28, color: colorScheme.onSurface)
-              : getCountryIcon(server.country, height: 28, width: 28),
-          title: title,
-          subtitle: server.remark.isEmpty ? null : server.remark,
-          metrics: HandlerResultsStore.instance.forServer(server.serverId),
-          sortMode: sortMode,
-          testing: testingServers.contains(server.serverId),
-          onTest: unavailable ? null : () => onTest(server.serverId),
-          onTap: unavailable
-              ? null
-              : () async {
-                  if (!isCurrent) {
-                    await context.read<ChoiceCubit>().changeServerId(
-                      server.serverId,
-                    );
-                  }
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-        );
-      },
+  Widget _buildServerTile({
+    required BuildContext context,
+    required ColorScheme colorScheme,
+    required AppLocalizations l10n,
+    required ({int serverId, String country, String remark}) server,
+    required bool currentUnavailable,
+  }) {
+    final isCurrent = server.serverId == widget.currentServerId;
+    final unavailable = isCurrent && currentUnavailable;
+    final countryName = server.country.isEmpty
+        ? ''
+        : getLocalizedCountryName(context, server.country);
+    final title = countryName.isEmpty
+        ? '${l10n.server} ${server.serverId}'
+        : '$countryName · ${server.serverId}';
+
+    return _SelectionTile(
+      key: isCurrent ? currentKey : null,
+      isCurrent: isCurrent,
+      currentUnavailable: unavailable,
+      icon: server.country.isEmpty
+          ? Icon(Icons.dns_outlined, size: 28, color: colorScheme.onSurface)
+          : getCountryIcon(server.country, height: 28, width: 28),
+      title: title,
+      subtitle: server.remark.isEmpty ? null : server.remark,
+      metrics: HandlerResultsStore.instance.forServer(server.serverId),
+      sortMode: widget.sortMode,
+      testing: widget.testingServers.contains(server.serverId),
+      onTest: unavailable ? null : () => widget.onTest(server.serverId),
+      onTap: unavailable
+          ? null
+          : () async {
+              if (!isCurrent) {
+                await context.read<ChoiceCubit>().changeServerId(
+                  server.serverId,
+                );
+              }
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
+            },
     );
   }
 }
 
-class _HandlerTab extends StatelessWidget {
+class _HandlerTab extends StatefulWidget {
   const _HandlerTab({
+    super.key,
     required this.fetchResult,
     required this.currentHandlerTag,
     required this.sortMode,
@@ -876,13 +1000,19 @@ class _HandlerTab extends StatelessWidget {
   final void Function(String tag, int serverId) onTest;
 
   @override
+  State<_HandlerTab> createState() => _HandlerTabState();
+}
+
+class _HandlerTabState extends State<_HandlerTab>
+    with _ScrollToSelectedMixin<_HandlerTab> {
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final handlers = fetchResult.uniqueMainHandlers();
-    final shortLabels = fetchResult.mainHandlerShortLabels();
-    final currentUnavailable = currentHandlerTag.isNotEmpty &&
-        !handlers.any((h) => h.tag == currentHandlerTag);
+    final handlers = widget.fetchResult.uniqueMainHandlers();
+    final shortLabels = widget.fetchResult.mainHandlerShortLabels();
+    final currentUnavailable = widget.currentHandlerTag.isNotEmpty &&
+        !handlers.any((h) => h.tag == widget.currentHandlerTag);
 
     var items = <
         ({
@@ -895,7 +1025,7 @@ class _HandlerTab extends StatelessWidget {
         })>[
       if (currentUnavailable)
         (
-          tag: currentHandlerTag,
+          tag: widget.currentHandlerTag,
           serverId: 0,
           country: '',
           shortLabel: '?',
@@ -917,8 +1047,8 @@ class _HandlerTab extends StatelessWidget {
       ),
     ];
 
-    if (sortMode == _LocationSortMode.speed ||
-        sortMode == _LocationSortMode.ping) {
+    if (widget.sortMode == _LocationSortMode.speed ||
+        widget.sortMode == _LocationSortMode.ping) {
       final pinned = currentUnavailable
           ? items.take(1).toList()
           : <
@@ -932,12 +1062,15 @@ class _HandlerTab extends StatelessWidget {
               })>[];
       final rest = currentUnavailable ? items.skip(1).toList() : items;
       rest.sort((a, b) {
-        if (sortMode == _LocationSortMode.speed) {
-          final speedA = sortSpeedFor(a.tag);
-          final speedB = sortSpeedFor(b.tag);
+        if (widget.sortMode == _LocationSortMode.speed) {
+          final speedA = widget.sortSpeedFor(a.tag);
+          final speedB = widget.sortSpeedFor(b.tag);
           if (speedA != speedB) return speedB.compareTo(speedA);
         } else {
-          final cmp = _comparePingAsc(sortPingFor(a.tag), sortPingFor(b.tag));
+          final cmp = _comparePingAsc(
+            widget.sortPingFor(a.tag),
+            widget.sortPingFor(b.tag),
+          );
           if (cmp != 0) return cmp;
         }
         return a.shortLabel.compareTo(b.shortLabel);
@@ -955,62 +1088,85 @@ class _HandlerTab extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      shrinkWrap: true,
-      itemCount: items.length,
-      itemBuilder: (ctx, index) {
-        final handler = items[index];
-        final isCurrent = handler.tag == currentHandlerTag;
-        final unavailable = isCurrent && currentUnavailable;
-        final countryName = handler.country.isEmpty
-            ? ''
-            : getLocalizedCountryName(context, handler.country);
-        final title = formatMainHandlerTitle(
-          countryName: countryName,
-          serverId: handler.serverId,
-          shortLabel: handler.shortLabel,
-        );
-        final subtitleParts = <String>[
-          if (handler.remark.isNotEmpty) handler.remark,
-          if (handler.kindLabels.isNotEmpty) handler.kindLabels.join(' · '),
-        ];
-        final subtitle =
-            subtitleParts.isEmpty ? null : subtitleParts.join(' · ');
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Column(
+        children: [
+          for (final handler in items)
+            _buildHandlerTile(
+              context: context,
+              colorScheme: colorScheme,
+              handler: handler,
+              currentUnavailable: currentUnavailable,
+            ),
+        ],
+      ),
+    );
+  }
 
-        return _SelectionTile(
-          isCurrent: isCurrent,
-          currentUnavailable: unavailable,
-          icon: handler.country.isEmpty
-              ? Icon(Icons.hub_outlined, size: 28, color: colorScheme.onSurface)
-              : getCountryIcon(handler.country, height: 28, width: 28),
-          title: title,
-          subtitle: subtitle,
-          metrics: HandlerResultsStore.instance.forTag(handler.tag),
-          sortMode: sortMode,
-          testing: testingHandlers.contains(handler.tag),
-          onTest: unavailable
-              ? null
-              : () => onTest(handler.tag, handler.serverId),
-          onTap: unavailable
-              ? null
-              : () async {
-                  if (!isCurrent) {
-                    await context.read<ChoiceCubit>().changeHandlerTag(
-                          handler.tag,
-                        );
-                  }
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-        );
-      },
+  Widget _buildHandlerTile({
+    required BuildContext context,
+    required ColorScheme colorScheme,
+    required ({
+      String tag,
+      int serverId,
+      String country,
+      String shortLabel,
+      List<String> kindLabels,
+      String remark,
+    }) handler,
+    required bool currentUnavailable,
+  }) {
+    final isCurrent = handler.tag == widget.currentHandlerTag;
+    final unavailable = isCurrent && currentUnavailable;
+    final countryName = handler.country.isEmpty
+        ? ''
+        : getLocalizedCountryName(context, handler.country);
+    final title = formatMainHandlerTitle(
+      countryName: countryName,
+      serverId: handler.serverId,
+      shortLabel: handler.shortLabel,
+    );
+    final subtitleParts = <String>[
+      if (handler.remark.isNotEmpty) handler.remark,
+      if (handler.kindLabels.isNotEmpty) handler.kindLabels.join(' · '),
+    ];
+    final subtitle = subtitleParts.isEmpty ? null : subtitleParts.join(' · ');
+
+    return _SelectionTile(
+      key: isCurrent ? currentKey : null,
+      isCurrent: isCurrent,
+      currentUnavailable: unavailable,
+      icon: handler.country.isEmpty
+          ? Icon(Icons.hub_outlined, size: 28, color: colorScheme.onSurface)
+          : getCountryIcon(handler.country, height: 28, width: 28),
+      title: title,
+      subtitle: subtitle,
+      metrics: HandlerResultsStore.instance.forTag(handler.tag),
+      sortMode: widget.sortMode,
+      testing: widget.testingHandlers.contains(handler.tag),
+      onTest: unavailable
+          ? null
+          : () => widget.onTest(handler.tag, handler.serverId),
+      onTap: unavailable
+          ? null
+          : () async {
+              if (!isCurrent) {
+                await context.read<ChoiceCubit>().changeHandlerTag(
+                      handler.tag,
+                    );
+              }
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
+            },
     );
   }
 }
 
 class _SelectionTile extends StatelessWidget {
   const _SelectionTile({
+    super.key,
     required this.isCurrent,
     required this.currentUnavailable,
     required this.icon,

@@ -2227,6 +2227,18 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete your account? This action cannot be undone. This email will not be used to login again.'**
   String get deleteAccountConfirm;
 
+  /// No description provided for @deleteAccountConfirmWord.
+  ///
+  /// In en, this message translates to:
+  /// **'delete'**
+  String get deleteAccountConfirmWord;
+
+  /// No description provided for @deleteAccountTypeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {word} to confirm'**
+  String deleteAccountTypeConfirm(String word);
+
   /// No description provided for @setPassword.
   ///
   /// In en, this message translates to:
@@ -3918,6 +3930,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current location is unavailable. Please select another.'**
   String get currentLocationUnavailable;
+
+  /// No description provided for @jumpToSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to selected'**
+  String get jumpToSelected;
 
   /// No description provided for @selectLocation.
   ///

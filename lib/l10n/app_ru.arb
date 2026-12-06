@@ -475,6 +475,15 @@
   "deleteFailed": "Удаление не удалось",
   "deleteAccount": "Удалить аккаунт",
   "deleteAccountConfirm": "Вы уверены, что хотите удалить свою учётную запись? Это действие не может быть отменено.",
+  "deleteAccountConfirmWord": "удалить",
+  "deleteAccountTypeConfirm": "Введите {word} для подтверждения",
+  "@deleteAccountTypeConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "setPassword": "Установить пароль",
   "setPasswordDesc": "Установите пароль, чтобы входить на других устройствах с помощью email и пароля.",
   "newPassword": "Новый пароль",
@@ -871,6 +880,7 @@
   "failedToLoadAnnouncements": "Не удалось загрузить объявления",
   "learnMore": "Подробнее",
   "currentLocationUnavailable": "Текущее местоположение недоступно. Выберите другое.",
+  "jumpToSelected": "К выбранному",
   "showRealtimeLogs": "Показать журналы в реальном времени",
   "bindToDefaultNic": "Привязка к сети по умолчанию",
   "bindToDefaultNicDesc": "Привязать тесты узлов и API-трафик к сетевому интерфейсу по умолчанию. Отключите, если тесты узлов не работают. После изменения перезапустите приложение."

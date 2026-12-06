@@ -1196,6 +1196,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteAccountConfirm => 'Вы уверены, что хотите удалить свою учётную запись? Это действие не может быть отменено.';
 
   @override
+  String get deleteAccountConfirmWord => 'удалить';
+
+  @override
+  String deleteAccountTypeConfirm(String word) {
+    return 'Введите $word для подтверждения';
+  }
+
+  @override
   String get setPassword => 'Установить пароль';
 
   @override
@@ -2072,6 +2080,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get currentLocationUnavailable => 'Текущее местоположение недоступно. Выберите другое.';
+
+  @override
+  String get jumpToSelected => 'К выбранному';
 
   @override
   String get selectLocation => 'Выберите локацию';

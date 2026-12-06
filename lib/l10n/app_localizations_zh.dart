@@ -1146,6 +1146,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAccountConfirm => '确定要删除账户吗？此操作无法撤销。此邮箱将无法再次用于登录。';
 
   @override
+  String get deleteAccountConfirmWord => '删除';
+
+  @override
+  String deleteAccountTypeConfirm(String word) {
+    return '输入 $word 以确认';
+  }
+
+  @override
   String get setPassword => '设置密码';
 
   @override
@@ -2022,6 +2030,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get currentLocationUnavailable => '当前位置不可用，请选择其他位置。';
+
+  @override
+  String get jumpToSelected => '跳转到已选';
 
   @override
   String get selectLocation => '选择地区';

@@ -484,6 +484,15 @@
   "deleteFailed": "删除失败",
   "deleteAccount": "删除账户",
   "deleteAccountConfirm": "确定要删除账户吗？此操作无法撤销。此邮箱将无法再次用于登录。",
+  "deleteAccountConfirmWord": "删除",
+  "deleteAccountTypeConfirm": "输入 {word} 以确认",
+  "@deleteAccountTypeConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "setPassword": "设置密码",
   "setPasswordDesc": "设置密码后，可在其他设备使用邮箱和密码登录。",
   "newPassword": "新密码",
@@ -859,6 +868,7 @@
   "unlimitedData": "无限流量",
   "currentLocation": "位置",
   "currentLocationUnavailable": "当前位置不可用，请选择其他位置。",
+  "jumpToSelected": "跳转到已选",
   "selectLocation": "选择地区",
   "showRealtimeLogs": "显示实时日志",
   "byArea": "按地区",

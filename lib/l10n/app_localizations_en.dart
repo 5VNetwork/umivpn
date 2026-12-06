@@ -1196,6 +1196,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountConfirm => 'Are you sure you want to delete your account? This action cannot be undone. This email will not be used to login again.';
 
   @override
+  String get deleteAccountConfirmWord => 'delete';
+
+  @override
+  String deleteAccountTypeConfirm(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
   String get setPassword => 'Set Password';
 
   @override
@@ -2072,6 +2080,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentLocationUnavailable => 'Current location is unavailable. Please select another.';
+
+  @override
+  String get jumpToSelected => 'Jump to selected';
 
   @override
   String get selectLocation => 'Select location';

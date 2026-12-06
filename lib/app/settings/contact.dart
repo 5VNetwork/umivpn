@@ -58,32 +58,16 @@ class ContactScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () {
-                    launchUrl(Uri.parse('https://x.com/UmiVPN'));
-                  },
-                  icon: Image.asset(
-                    'assets/icons/x_logo_white.png',
-                    width: 16,
-                    height: 16,
-                  ),
-                  label: Text(' X'),
-                ),
-                const SizedBox(width: 10),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    launchUrl(Uri.parse('https://t.me/umivpngroup'));
-                  },
-                  icon: Image.asset(
-                    'assets/icons/telegram_icon.png',
-                    width: 20,
-                    height: 20,
-                  ),
-                  label: Text(AppLocalizations.of(context)!.telegram),
-                ),
-              ],
+            OutlinedButton.icon(
+              onPressed: () {
+                launchUrl(Uri.parse('https://t.me/umivpngroup'));
+              },
+              icon: Image.asset(
+                'assets/icons/telegram_icon.png',
+                width: 20,
+                height: 20,
+              ),
+              label: Text(AppLocalizations.of(context)!.telegram),
             ),
             const SizedBox(height: 10),
             Text(AppLocalizations.of(context)!.contactUsFreely),

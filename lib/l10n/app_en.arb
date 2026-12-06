@@ -475,6 +475,15 @@
   "deleteFailed": "Delete failed",
   "deleteAccount": "Delete Account",
   "deleteAccountConfirm": "Are you sure you want to delete your account? This action cannot be undone. This email will not be used to login again.",
+  "deleteAccountConfirmWord": "delete",
+  "deleteAccountTypeConfirm": "Type {word} to confirm",
+  "@deleteAccountTypeConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "setPassword": "Set Password",
   "setPasswordDesc": "Set a password to sign in on other devices using your email and password.",
   "newPassword": "New Password",
@@ -851,6 +860,7 @@
   "unlimitedData": "Unlimited Data",
   "currentLocation": "Location",
   "currentLocationUnavailable": "Current location is unavailable. Please select another.",
+  "jumpToSelected": "Jump to selected",
   "selectLocation": "Select location",
   "showRealtimeLogs": "Show realtime logs",
   "byArea": "By area",
