@@ -350,14 +350,14 @@ extension PrefHelperExtension on SharedPreferences {
     setBool('hysteriaRejectQuic', enable);
   }
 
-  /// Android only: bind API dials to the default NIC.
-  /// Some devices fail node tests when this is enabled; default is true.
-  bool get bindToDefaultNic {
-    return getBool('bindToDefaultNic') ?? true;
+  /// If true, latency tests report the RTT to the server address; otherwise
+  /// they report the time a real request through the node takes.
+  bool get useRttPing {
+    return getBool('useRttPing') ?? true;
   }
 
-  void setBindToDefaultNic(bool enable) {
-    setBool('bindToDefaultNic', enable);
+  void setUseRttPing(bool value) {
+    setBool('useRttPing', value);
   }
 
   bool get balanceMode {

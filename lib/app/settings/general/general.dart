@@ -152,18 +152,16 @@ class GeneralSettingPage extends StatelessWidget {
               ),
               child: Tun46Setting(),
             ),
-            if (Platform.isAndroid) ...[
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.only(
-                  top: 10,
-                  bottom: 10,
-                  left: 16,
-                  right: 16,
-                ),
-                child: BindToDefaultNicSetting(),
+            const Divider(),
+            const Padding(
+              padding: EdgeInsets.only(
+                top: 10,
+                bottom: 10,
+                left: 16,
+                right: 16,
               ),
-            ],
+              child: PingTestMethodSetting(),
+            ),
           ],
         ),
       ),
@@ -206,9 +204,8 @@ class ShowHomeAdsSetting extends StatelessWidget {
         const Gap(10),
         Text(
           AppLocalizations.of(context)!.showHomeAdsDesc,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -297,6 +294,54 @@ class _Tun46SettingState extends State<Tun46Setting> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class PingTestMethodSetting extends StatefulWidget {
+  const PingTestMethodSetting({super.key});
+
+  @override
+  State<PingTestMethodSetting> createState() => _PingTestMethodSettingState();
+}
+
+class _PingTestMethodSettingState extends State<PingTestMethodSetting> {
+  late bool _useRtt;
+
+  @override
+  void initState() {
+    super.initState();
+    _useRtt = context.read<SharedPreferences>().useRttPing;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.pingTestMethod, style: Theme.of(context).textTheme.bodyLarge),
+        const Gap(10),
+        DropdownMenu<bool>(
+          initialSelection: _useRtt,
+          requestFocusOnTap: false,
+          dropdownMenuEntries: [
+            DropdownMenuEntry(value: true, label: l10n.pingRtt),
+            DropdownMenuEntry(value: false, label: l10n.pingReal),
+          ],
+          onSelected: (value) {
+            if (value == null || value == _useRtt) return;
+            context.read<SharedPreferences>().setUseRttPing(value);
+            setState(() => _useRtt = value);
+          },
+        ),
+        const Gap(10),
+        Text(
+          _useRtt ? l10n.pingRttDesc : l10n.pingRealDesc,
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -407,9 +452,8 @@ class _StartOnBootSettingState extends State<StartOnBootSetting> {
         const Gap(10),
         Text(
           AppLocalizations.of(context)!.startOnBootDesc,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -464,59 +508,6 @@ class _StartOnBootSettingState extends State<StartOnBootSetting> {
 //   }
 // }
 
-class BindToDefaultNicSetting extends StatefulWidget {
-  const BindToDefaultNicSetting({super.key});
-
-  @override
-  State<BindToDefaultNicSetting> createState() =>
-      _BindToDefaultNicSettingState();
-}
-
-class _BindToDefaultNicSettingState extends State<BindToDefaultNicSetting> {
-  bool _bindToDefaultNic = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _bindToDefaultNic = context.read<SharedPreferences>().bindToDefaultNic;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context)!.bindToDefaultNic,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ),
-            Switch(
-              value: _bindToDefaultNic,
-              onChanged: (value) {
-                context.read<SharedPreferences>().setBindToDefaultNic(value);
-                setState(() {
-                  _bindToDefaultNic = value;
-                });
-              },
-            ),
-          ],
-        ),
-        const Gap(10),
-        Text(
-          AppLocalizations.of(context)!.bindToDefaultNicDesc,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class AlwaysOnSetting extends StatefulWidget {
   const AlwaysOnSetting({super.key});
 
@@ -559,9 +550,8 @@ class _AlwaysOnSettingState extends State<AlwaysOnSetting> {
         const Gap(10),
         Text(
           AppLocalizations.of(context)!.alwaysOnDesc,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );

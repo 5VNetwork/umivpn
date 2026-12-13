@@ -702,6 +702,8 @@
   "pingTestMethod": "延迟测试方式",
   "pingReal": "真延迟",
   "pingRealDesc": "拿到结果所需的时间",
+  "pingRtt": "RTT",
+  "pingRttDesc": "到服务器的往返时间",
   "startOnBoot": "开机自启动",
   "startOnBootDesc": "开机时自动运行UmiVPN",
   "alwaysOn": "保持连接",

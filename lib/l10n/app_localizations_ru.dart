@@ -1660,6 +1660,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pingRealDesc => 'Время, затраченное на получение результата';
 
   @override
+  String get pingRtt => 'RTT';
+
+  @override
+  String get pingRttDesc => 'Время прохождения сигнала до сервера и обратно';
+
+  @override
   String get startOnBoot => 'Запуск при загрузке';
 
   @override

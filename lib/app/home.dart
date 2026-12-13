@@ -261,6 +261,8 @@ class _VpnHomePageState extends State<VpnHomePage> {
                 icon: Icon(Icons.rocket_launch_rounded),
               ),
             ),
+          _SupportButton(colorScheme: colorScheme),
+          SizedBox(width: 8,),
           _HomeOverflowMenu(colorScheme: colorScheme),
           if (Platform.isWindows || Platform.isLinux)
             Padding(
@@ -319,6 +321,35 @@ class _VpnHomePageState extends State<VpnHomePage> {
   }
 }
 
+class _SupportButton extends StatelessWidget {
+  const _SupportButton({required this.colorScheme});
+
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final supportUnread = context.select<SupportUnreadBadgeController, bool>(
+      (c) => c.hasUnread,
+    );
+    return IconButton(
+      tooltip: AppLocalizations.of(context)!.contactUs,
+      onPressed: () {
+        context.read<SupportUnreadBadgeController>().clear();
+        context.go('/supportChat');
+      },
+      icon: Badge(
+        isLabelVisible: supportUnread,
+        smallSize: 8,
+        backgroundColor: Colors.redAccent,
+        child: Icon(
+          Icons.support_agent_rounded,
+          color: colorScheme.onSurface.withValues(alpha: 0.87),
+        ),
+      ),
+    );
+  }
+}
+
 class _HomeOverflowMenu extends StatelessWidget {
   const _HomeOverflowMenu({required this.colorScheme});
 
@@ -330,10 +361,7 @@ class _HomeOverflowMenu extends StatelessWidget {
     final announcementUnread = context.select<AnnouncementsProvider, int>(
       (p) => p.unreadCount,
     );
-    final supportUnread = context.select<SupportUnreadBadgeController, bool>(
-      (c) => c.hasUnread,
-    );
-    final showMenuBadge = announcementUnread > 0 || supportUnread;
+    final showMenuBadge = announcementUnread > 0;
     final menuBadgeLabel = announcementUnread > 0
         ? (announcementUnread > 99 ? '99+' : '$announcementUnread')
         : null;
@@ -373,19 +401,6 @@ class _HomeOverflowMenu extends StatelessWidget {
           ),
           onPressed: () => context.go('/announcements'),
           child: Text(l10n.announcements),
-        ),
-        MenuItemButton(
-          leadingIcon: Badge(
-            isLabelVisible: supportUnread,
-            smallSize: 8,
-            backgroundColor: Colors.redAccent,
-            child: const Icon(Icons.support_agent_rounded),
-          ),
-          onPressed: () {
-            context.read<SupportUnreadBadgeController>().clear();
-            context.go('/supportChat');
-          },
-          child: Text(l10n.contactUs),
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.credit_card_rounded),

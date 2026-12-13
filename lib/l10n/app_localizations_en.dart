@@ -1660,6 +1660,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pingRealDesc => 'Time used to retrieve a result';
 
   @override
+  String get pingRtt => 'RTT';
+
+  @override
+  String get pingRttDesc => 'Round-trip time to the server';
+
+  @override
   String get startOnBoot => 'Start on Boot';
 
   @override

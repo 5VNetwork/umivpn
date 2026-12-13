@@ -322,7 +322,10 @@ class _LocationSheetState extends State<_LocationSheet>
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
     setState(() => _testingAllLatency = true);
     try {
-      final runner = HandlerTestRunner(api: context.read<XApiClient>());
+      final runner = HandlerTestRunner(
+        api: context.read<XApiClient>(),
+        useRtt: context.read<SharedPreferences>().useRttPing,
+      );
       await runner.testUsableAll(fetchResultJson);
     } on StateError catch (e) {
       logger.w('latency test skipped', error: e);
@@ -341,7 +344,10 @@ class _LocationSheetState extends State<_LocationSheet>
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
     setState(() => _testingAllSpeed = true);
     try {
-      final runner = HandlerTestRunner(api: context.read<XApiClient>());
+      final runner = HandlerTestRunner(
+        api: context.read<XApiClient>(),
+        useRtt: context.read<SharedPreferences>().useRttPing,
+      );
       await runner.testSpeedAll(fetchResultJson);
       if (!mounted) return;
       // Push fresh speeds into the live core so selector re-picks the best.
@@ -363,7 +369,10 @@ class _LocationSheetState extends State<_LocationSheet>
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
     setState(() => _testingCountries.add(country));
     try {
-      final runner = HandlerTestRunner(api: context.read<XApiClient>());
+      final runner = HandlerTestRunner(
+        api: context.read<XApiClient>(),
+        useRtt: context.read<SharedPreferences>().useRttPing,
+      );
       // Clear ping+speed once so the UI does not flash old values between phases.
       await HandlerResultsStore.instance.clearResults(country: country);
       await runner.testUsableAll(
@@ -394,7 +403,10 @@ class _LocationSheetState extends State<_LocationSheet>
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
     setState(() => _testingServers.add(serverId));
     try {
-      final runner = HandlerTestRunner(api: context.read<XApiClient>());
+      final runner = HandlerTestRunner(
+        api: context.read<XApiClient>(),
+        useRtt: context.read<SharedPreferences>().useRttPing,
+      );
       await HandlerResultsStore.instance.clearResults(serverId: serverId);
       await runner.testUsableAll(
         fetchResultJson,
@@ -429,7 +441,10 @@ class _LocationSheetState extends State<_LocationSheet>
       _testingServers.add(serverId);
     });
     try {
-      final runner = HandlerTestRunner(api: context.read<XApiClient>());
+      final runner = HandlerTestRunner(
+        api: context.read<XApiClient>(),
+        useRtt: context.read<SharedPreferences>().useRttPing,
+      );
       await HandlerResultsStore.instance.clearResults(serverId: serverId);
       await runner.testUsableAll(
         fetchResultJson,

@@ -1610,6 +1610,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pingRealDesc => '拿到结果所需的时间';
 
   @override
+  String get pingRtt => 'RTT';
+
+  @override
+  String get pingRttDesc => '到服务器的往返时间';
+
+  @override
   String get startOnBoot => '开机自启动';
 
   @override

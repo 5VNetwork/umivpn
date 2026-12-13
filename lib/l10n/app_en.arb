@@ -692,6 +692,8 @@
   "pingTestMethod": "Latency Test Method",
   "pingReal": "Real Latency",
   "pingRealDesc": "Time used to retrieve a result",
+  "pingRtt": "RTT",
+  "pingRttDesc": "Round-trip time to the server",
   "startOnBoot": "Start on Boot",
   "startOnBootDesc": "Start UmiVPN automatically at startup",
   "alwaysOn": "Always ON",

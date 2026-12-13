@@ -3103,6 +3103,18 @@ abstract class AppLocalizations {
   /// **'Time used to retrieve a result'**
   String get pingRealDesc;
 
+  /// No description provided for @pingRtt.
+  ///
+  /// In en, this message translates to:
+  /// **'RTT'**
+  String get pingRtt;
+
+  /// No description provided for @pingRttDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Round-trip time to the server'**
+  String get pingRttDesc;
+
   /// No description provided for @startOnBoot.
   ///
   /// In en, this message translates to:
