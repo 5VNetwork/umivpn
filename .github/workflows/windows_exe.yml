@@ -17,6 +17,16 @@ jobs:
           # Sentry release commit association needs full git history.
           fetch-depth: 0
 
+      # windows runner image no longer ships unzip in Git Bash; flutter-action
+      # and the fonts step both need it.
+      - name: Install unzip
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then
+            choco install unzip -y --no-progress
+          fi
+          unzip -v | head -n 1
+
       - name: Checkout dependencies
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
