@@ -1143,7 +1143,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAccount => '删除账户';
 
   @override
-  String get deleteAccountConfirm => '确定要删除账户吗？此操作无法撤销。此邮箱将无法再次用于登录。';
+  String get deleteAccountConfirm => '确定要删除账户吗？此操作无法撤销。如果之后使用此邮箱重新注册，新账户将无法使用免费套餐。';
 
   @override
   String get deleteAccountConfirmWord => '删除';
@@ -1345,6 +1345,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dependsOnDefaultNicDesc => '如果默认物理网卡支持IPv6，TUN网卡也支持IPv6';
+
+  @override
+  String get tunRejectIpv6 => 'IPv6 快速回退';
+
+  @override
+  String get tunRejectIpv6Desc => '根据IP与源应用来匹配节点，当匹配到的节点不支持 IPv6 时，立即拒绝 IPv6 连接，使连接快速回退到 IPv4';
+
+  @override
+  String get ipv6UseDomain => 'IPv6 使用域名连接';
+
+  @override
+  String get ipv6UseDomainDesc => '当所选节点不支持 IPv6 时，使用嗅探到的域名代替 IPv6 地址进行连接';
+
+  @override
+  String get emptyAaaaWithoutIpv6 => 'IPv6 DNS 返回空结果';
+
+  @override
+  String get emptyAaaaWithoutIpv6Desc => '当根据域名路由到的节点不支持 IPv6 时，对其 IPv6（AAAA）DNS 查询返回空结果，使应用直接使用 IPv4';
 
   @override
   String failedToCreateAllFirstLaunch(String value) {
@@ -2102,7 +2120,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedToCancelSubscription => '无法取消订阅';
 
   @override
-  String get cancelled => '已取消';
+  String get cancelled => '不续订';
 
   @override
   String get dataRefresh => '数据刷新';

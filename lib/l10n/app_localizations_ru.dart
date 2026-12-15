@@ -1193,7 +1193,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteAccount => 'Удалить аккаунт';
 
   @override
-  String get deleteAccountConfirm => 'Вы уверены, что хотите удалить свою учётную запись? Это действие не может быть отменено.';
+  String get deleteAccountConfirm => 'Вы уверены, что хотите удалить свою учётную запись? Это действие не может быть отменено. Если вы снова зарегистрируетесь с этим адресом, новая учётная запись не сможет использовать бесплатный тариф.';
 
   @override
   String get deleteAccountConfirmWord => 'удалить';
@@ -1395,6 +1395,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dependsOnDefaultNicDesc => 'Если физическая сетевая карта по умолчанию поддерживает IPv6, то сетевая карта TUN также будет поддерживать IPv6, в противном случае IPv6 не поддерживается.';
+
+  @override
+  String get tunRejectIpv6 => 'Быстрый откат с IPv6';
+
+  @override
+  String get tunRejectIpv6Desc => 'Если выбранный узел не поддерживает IPv6, IPv6-соединения сразу отклоняются, чтобы приложения быстро переключались на IPv4';
+
+  @override
+  String get ipv6UseDomain => 'Подключение к IPv6 по домену';
+
+  @override
+  String get ipv6UseDomainDesc => 'Если выбранный узел не поддерживает IPv6, подключение к IPv6-адресам выполняется по определённому доменному имени вместо IPv6-адреса';
+
+  @override
+  String get emptyAaaaWithoutIpv6 => 'Пустые ответы DNS для IPv6';
+
+  @override
+  String get emptyAaaaWithoutIpv6Desc => 'Если узел или прямое подключение, которое будет использовано для домена, не поддерживает IPv6, на IPv6-запросы DNS (AAAA) возвращается пустой ответ, чтобы приложения сразу использовали IPv4';
 
   @override
   String failedToCreateAllFirstLaunch(String value) {

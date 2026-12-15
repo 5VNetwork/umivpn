@@ -483,7 +483,7 @@
   "editIpSmallSet": "编辑IP小集合",
   "deleteFailed": "删除失败",
   "deleteAccount": "删除账户",
-  "deleteAccountConfirm": "确定要删除账户吗？此操作无法撤销。此邮箱将无法再次用于登录。",
+  "deleteAccountConfirm": "确定要删除账户吗？此操作无法撤销。如果之后使用此邮箱重新注册，新账户将无法使用免费套餐。",
   "deleteAccountConfirmWord": "删除",
   "deleteAccountTypeConfirm": "输入 {word} 以确认",
   "@deleteAccountTypeConfirm": {
@@ -571,6 +571,12 @@
   "alwaysEnableIpv6": "总是启用IPv6",
   "dependsOnDefaultNic": "取决于默认物理网卡",
   "dependsOnDefaultNicDesc": "如果默认物理网卡支持IPv6，TUN网卡也支持IPv6",
+  "tunRejectIpv6": "IPv6 快速回退",
+  "tunRejectIpv6Desc": "根据IP与源应用来匹配节点，当匹配到的节点不支持 IPv6 时，立即拒绝 IPv6 连接，使连接快速回退到 IPv4",
+  "ipv6UseDomain": "IPv6 使用域名连接",
+  "ipv6UseDomainDesc": "当所选节点不支持 IPv6 时，使用嗅探到的域名代替 IPv6 地址进行连接",
+  "emptyAaaaWithoutIpv6": "IPv6 DNS 返回空结果",
+  "emptyAaaaWithoutIpv6Desc": "当根据域名路由到的节点不支持 IPv6 时，对其 IPv6（AAAA）DNS 查询返回空结果，使应用直接使用 IPv4",
   "failedToCreateAllFirstLaunch": "初始化数据库失败: {value}",
   "@failedToCreateAllFirstLaunch": {
     "placeholders": {
@@ -903,7 +909,7 @@
   "subscriptionCancelDialogStripeReactivationInfo": "您可以随时重新激活订阅。",
   "failedToReactivateSubscription": "无法重新激活订阅",
   "failedToCancelSubscription": "无法取消订阅",
-  "cancelled": "已取消",
+  "cancelled": "不续订",
   "dataRefresh": "数据刷新",
   "renewalDate": "续订日期",
   "endDate": "结束日期",

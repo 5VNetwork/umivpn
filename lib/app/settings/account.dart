@@ -99,19 +99,20 @@ class _AccountPageState extends State<AccountPage> {
                 Center(
                   child: Row(
                     children: [
-                      if (authRepo.user!.plan != SubscriptionPlan.free)
+                      if (authRepo.user!.plan != SubscriptionPlan.free ||
+                          !isProduction())
                         ElevatedButton(
                           onPressed: () {
                             context.go('/sign-in');
                             context.read<AuthProvider>().logOut();
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primary,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onPrimary,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimary,
                           ),
                           child: Text(AppLocalizations.of(context)!.logout),
                         ),
@@ -120,16 +121,15 @@ class _AccountPageState extends State<AccountPage> {
                           showDialog(
                             context: context,
                             barrierDismissible: false,
-                            builder: (dialogContext) => _DeleteAccountDialog(
-                              authRepo: authRepo,
-                            ),
+                            builder: (dialogContext) =>
+                                _DeleteAccountDialog(authRepo: authRepo),
                           );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).colorScheme.error,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onError,
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onError,
                         ),
                         child: Text(
                           AppLocalizations.of(context)!.deleteAccount,
@@ -213,9 +213,8 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                AppLocalizations.of(
-                  context,
-                )!.cannotDeleteAccountWithActiveSubscription,
+                AppLocalizations.of(context)!
+                    .cannotDeleteAccountWithActiveSubscription,
               ),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),

@@ -529,6 +529,7 @@ class _LocationSheetState extends State<_LocationSheet>
                 active: _sortMode == _LocationSortMode.speed,
                 onPressed: () => _toggleSortMode(_LocationSortMode.speed),
               ),
+              SizedBox(width: 10,),
               IconButton(
                 tooltip: l10n.jumpToSelected,
                 onPressed: _jumpToSelected,

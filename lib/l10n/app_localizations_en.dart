@@ -1193,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccount => 'Delete Account';
 
   @override
-  String get deleteAccountConfirm => 'Are you sure you want to delete your account? This action cannot be undone. This email will not be used to login again.';
+  String get deleteAccountConfirm => 'Are you sure you want to delete your account? This action cannot be undone. If you register again with this email, the new account will not be able to use the free plan.';
 
   @override
   String get deleteAccountConfirmWord => 'delete';
@@ -1395,6 +1395,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dependsOnDefaultNicDesc => 'If the default physical NIC supports IPv6, then the TUN NIC will also support IPv6, otherwise IPv6 is not supported';
+
+  @override
+  String get tunRejectIpv6 => 'Fast IPv6 Fallback';
+
+  @override
+  String get tunRejectIpv6Desc => 'Pick a node based on source apps and destination IP, when the picked node does not support IPv6, reject IPv6 connections immediately so apps fall back to IPv4 quickly';
+
+  @override
+  String get ipv6UseDomain => 'Connect IPv6 by Domain';
+
+  @override
+  String get ipv6UseDomainDesc => 'When the selected node does not support IPv6, connect to IPv6 destinations using their sniffed domain name instead of the IPv6 address';
+
+  @override
+  String get emptyAaaaWithoutIpv6 => 'Empty IPv6 DNS Answers';
+
+  @override
+  String get emptyAaaaWithoutIpv6Desc => 'For an AAAA query, pick a node based on domain, if the picked node does not support IPv6, answer the AAAA DNS query with an empty result so apps use IPv4 right away';
 
   @override
   String failedToCreateAllFirstLaunch(String value) {

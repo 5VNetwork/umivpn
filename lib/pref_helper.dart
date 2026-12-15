@@ -334,6 +334,30 @@ extension PrefHelperExtension on SharedPreferences {
     setInt('tun46Setting', setting.value);
   }
 
+  bool get tunRejectIpv6 {
+    return getBool('tunRejectIpv6') ?? true;
+  }
+
+  void setTunRejectIpv6(bool enable) {
+    setBool('tunRejectIpv6', enable);
+  }
+
+  bool get ipv6UseDomain {
+    return getBool('ipv6UseDomain') ?? true;
+  }
+
+  void setIpv6UseDomain(bool enable) {
+    setBool('ipv6UseDomain', enable);
+  }
+
+  bool get emptyAaaaWithoutIpv6 {
+    return getBool('emptyAaaaWithoutIpv6') ?? false;
+  }
+
+  void setEmptyAaaaWithoutIpv6(bool enable) {
+    setBool('emptyAaaaWithoutIpv6', enable);
+  }
+
   bool get fakeDns {
     return getBool('fakeDns') ?? true;
   }

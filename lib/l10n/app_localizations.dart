@@ -2224,7 +2224,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete your account? This action cannot be undone. This email will not be used to login again.'**
+  /// **'Are you sure you want to delete your account? This action cannot be undone. If you register again with this email, the new account will not be able to use the free plan.'**
   String get deleteAccountConfirm;
 
   /// No description provided for @deleteAccountConfirmWord.
@@ -2616,6 +2616,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If the default physical NIC supports IPv6, then the TUN NIC will also support IPv6, otherwise IPv6 is not supported'**
   String get dependsOnDefaultNicDesc;
+
+  /// No description provided for @tunRejectIpv6.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast IPv6 Fallback'**
+  String get tunRejectIpv6;
+
+  /// No description provided for @tunRejectIpv6Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a node based on source apps and destination IP, when the picked node does not support IPv6, reject IPv6 connections immediately so apps fall back to IPv4 quickly'**
+  String get tunRejectIpv6Desc;
+
+  /// No description provided for @ipv6UseDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect IPv6 by Domain'**
+  String get ipv6UseDomain;
+
+  /// No description provided for @ipv6UseDomainDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When the selected node does not support IPv6, connect to IPv6 destinations using their sniffed domain name instead of the IPv6 address'**
+  String get ipv6UseDomainDesc;
+
+  /// No description provided for @emptyAaaaWithoutIpv6.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty IPv6 DNS Answers'**
+  String get emptyAaaaWithoutIpv6;
+
+  /// No description provided for @emptyAaaaWithoutIpv6Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'For an AAAA query, pick a node based on domain, if the picked node does not support IPv6, answer the AAAA DNS query with an empty result so apps use IPv4 right away'**
+  String get emptyAaaaWithoutIpv6Desc;
 
   /// No description provided for @failedToCreateAllFirstLaunch.
   ///
