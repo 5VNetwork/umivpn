@@ -366,6 +366,27 @@ extension PrefHelperExtension on SharedPreferences {
     setBool('fakeDns', enable);
   }
 
+  /// If true, FakeDNS answers A/AAAA queries of all domains, not only the
+  /// domains that go proxy. Takes effect on next config build.
+  bool get fakeDnsAllDomains {
+    return getBool('fakeDnsAllDomains') ?? false;
+  }
+
+  void setFakeDnsAllDomains(bool enable) {
+    setBool('fakeDnsAllDomains', enable);
+  }
+
+  /// If true, all dns queries (port 53) entering the tun are hijacked by the
+  /// dns handler. Otherwise only queries sent to the tun's default dns
+  /// servers are hijacked. Takes effect on next config build.
+  bool get hijackAllDns {
+    return getBool('hijackAllDns') ?? true;
+  }
+
+  void setHijackAllDns(bool enable) {
+    setBool('hijackAllDns', enable);
+  }
+
   bool get hysteriaRejectQuic {
     return getBool('hysteriaRejectQuic') ?? true;
   }

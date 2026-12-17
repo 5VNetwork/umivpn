@@ -1467,6 +1467,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fakeDnsDesc => 'FakeDNS can reduce latency';
 
   @override
+  String get fakeDnsAllDomains => 'FakeDNS for All Domains';
+
+  @override
+  String get fakeDnsAllDomainsDesc => 'Use FakeDNS for all domains, not only the ones that go through proxy. Reconnects the VPN';
+
+  @override
+  String get hijackAllDns => 'Hijack All DNS Queries';
+
+  @override
+  String get hijackAllDnsDesc => 'Handle all DNS queries, not only the ones sent to the default DNS servers of the network interface. Reconnects the VPN';
+
+  @override
+  String get failedToChangeDnsHijack => 'Failed to change DNS hijack setting';
+
+  @override
   String get balanceMode => 'Balance Mode';
 
   @override

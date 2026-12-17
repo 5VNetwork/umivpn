@@ -1467,6 +1467,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fakeDnsDesc => 'FakeDNS can reduce latency';
 
   @override
+  String get fakeDnsAllDomains => 'FakeDNS для всех доменов';
+
+  @override
+  String get fakeDnsAllDomainsDesc => 'Использовать FakeDNS для всех доменов, а не только для проксируемых. VPN будет переподключён';
+
+  @override
+  String get hijackAllDns => 'Перехватывать все DNS-запросы';
+
+  @override
+  String get hijackAllDnsDesc => 'Обрабатывать все DNS-запросы, а не только отправленные на DNS-серверы сетевого интерфейса по умолчанию. VPN будет переподключён';
+
+  @override
+  String get failedToChangeDnsHijack => 'Не удалось изменить настройку перехвата DNS';
+
+  @override
   String get balanceMode => 'Режим балансировки';
 
   @override

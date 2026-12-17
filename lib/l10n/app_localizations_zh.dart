@@ -1417,6 +1417,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fakeDnsDesc => 'FakeDNS可以降低延迟。但部分网站可能无法正常访问';
 
   @override
+  String get fakeDnsAllDomains => '所有域名使用Fake DNS';
+
+  @override
+  String get fakeDnsAllDomainsDesc => '对所有域名使用Fake DNS，而不仅是走代理的域名。切换后会重新连接';
+
+  @override
+  String get hijackAllDns => '劫持所有DNS查询';
+
+  @override
+  String get hijackAllDnsDesc => '处理所有DNS查询，而不仅是发往网卡默认DNS服务器的查询。切换后会重新连接';
+
+  @override
+  String get failedToChangeDnsHijack => '更改DNS劫持设置失败';
+
+  @override
   String get balanceMode => '均衡模式';
 
   @override

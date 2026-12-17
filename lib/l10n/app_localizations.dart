@@ -77,17 +77,14 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2736,6 +2733,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FakeDNS can reduce latency'**
   String get fakeDnsDesc;
+
+  /// No description provided for @fakeDnsAllDomains.
+  ///
+  /// In en, this message translates to:
+  /// **'FakeDNS for All Domains'**
+  String get fakeDnsAllDomains;
+
+  /// No description provided for @fakeDnsAllDomainsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use FakeDNS for all domains, not only the ones that go through proxy. Reconnects the VPN'**
+  String get fakeDnsAllDomainsDesc;
+
+  /// No description provided for @hijackAllDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijack All DNS Queries'**
+  String get hijackAllDns;
+
+  /// No description provided for @hijackAllDnsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Handle all DNS queries, not only the ones sent to the default DNS servers of the network interface. Reconnects the VPN'**
+  String get hijackAllDnsDesc;
+
+  /// No description provided for @failedToChangeDnsHijack.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change DNS hijack setting'**
+  String get failedToChangeDnsHijack;
 
   /// No description provided for @balanceMode.
   ///

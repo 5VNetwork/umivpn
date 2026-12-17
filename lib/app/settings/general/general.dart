@@ -190,6 +190,26 @@ class GeneralSettingPage extends StatelessWidget {
                 left: 16,
                 right: 16,
               ),
+              child: FakeDnsAllDomainsSetting(),
+            ),
+            const Divider(),
+            const Padding(
+              padding: EdgeInsets.only(
+                top: 10,
+                bottom: 10,
+                left: 16,
+                right: 16,
+              ),
+              child: HijackAllDnsSetting(),
+            ),
+            const Divider(),
+            const Padding(
+              padding: EdgeInsets.only(
+                top: 10,
+                bottom: 10,
+                left: 16,
+                right: 16,
+              ),
               child: PingTestMethodSetting(),
             ),
           ],
@@ -496,6 +516,128 @@ class _Ipv6UseDomainSettingState extends State<Ipv6UseDomainSetting> {
         const Gap(10),
         Text(
           l10n.ipv6UseDomainDesc,
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class FakeDnsAllDomainsSetting extends StatefulWidget {
+  const FakeDnsAllDomainsSetting({super.key});
+
+  @override
+  State<FakeDnsAllDomainsSetting> createState() => _FakeDnsAllDomainsSettingState();
+}
+
+class _FakeDnsAllDomainsSettingState extends State<FakeDnsAllDomainsSetting> {
+  late bool _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = context.read<SharedPreferences>().fakeDnsAllDomains;
+  }
+
+  Future<void> _onChanged(bool value) async {
+    if (value == _enabled) return;
+    setState(() => _enabled = value);
+    final prefs = context.read<SharedPreferences>();
+    prefs.setFakeDnsAllDomains(value);
+    try {
+      // Part of the core config, so restart to apply.
+      await context.read<XController>().restart();
+    } catch (e) {
+      logger.e('setFakeDnsAllDomains error', error: e);
+      if (mounted) setState(() => _enabled = !value);
+      prefs.setFakeDnsAllDomains(!value);
+      snack(rootLocalizations()?.failedToChangeFakeDns);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.fakeDnsAllDomains,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            Switch(value: _enabled, onChanged: _onChanged),
+          ],
+        ),
+        const Gap(10),
+        Text(
+          l10n.fakeDnsAllDomainsDesc,
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class HijackAllDnsSetting extends StatefulWidget {
+  const HijackAllDnsSetting({super.key});
+
+  @override
+  State<HijackAllDnsSetting> createState() => _HijackAllDnsSettingState();
+}
+
+class _HijackAllDnsSettingState extends State<HijackAllDnsSetting> {
+  late bool _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = context.read<SharedPreferences>().hijackAllDns;
+  }
+
+  Future<void> _onChanged(bool value) async {
+    if (value == _enabled) return;
+    setState(() => _enabled = value);
+    final prefs = context.read<SharedPreferences>();
+    prefs.setHijackAllDns(value);
+    try {
+      // Part of the core config, so restart to apply.
+      await context.read<XController>().restart();
+    } catch (e) {
+      logger.e('setHijackAllDns error', error: e);
+      if (mounted) setState(() => _enabled = !value);
+      prefs.setHijackAllDns(!value);
+      snack(rootLocalizations()?.failedToChangeDnsHijack);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.hijackAllDns,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            Switch(value: _enabled, onChanged: _onChanged),
+          ],
+        ),
+        const Gap(10),
+        Text(
+          l10n.hijackAllDnsDesc,
           style: Theme.of(context).textTheme.bodySmall!.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
