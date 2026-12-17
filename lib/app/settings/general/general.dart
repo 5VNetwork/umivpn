@@ -210,6 +210,16 @@ class GeneralSettingPage extends StatelessWidget {
                 left: 16,
                 right: 16,
               ),
+              child: DirectFallbackSetting(),
+            ),
+            const Divider(),
+            const Padding(
+              padding: EdgeInsets.only(
+                top: 10,
+                bottom: 10,
+                left: 16,
+                right: 16,
+              ),
               child: PingTestMethodSetting(),
             ),
           ],
@@ -638,6 +648,67 @@ class _HijackAllDnsSettingState extends State<HijackAllDnsSetting> {
         const Gap(10),
         Text(
           l10n.hijackAllDnsDesc,
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class DirectFallbackSetting extends StatefulWidget {
+  const DirectFallbackSetting({super.key});
+
+  @override
+  State<DirectFallbackSetting> createState() => _DirectFallbackSettingState();
+}
+
+class _DirectFallbackSettingState extends State<DirectFallbackSetting> {
+  late bool _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = context.read<SharedPreferences>().directFallback;
+  }
+
+  Future<void> _onChanged(bool value) async {
+    if (value == _enabled) return;
+    setState(() => _enabled = value);
+    final prefs = context.read<SharedPreferences>();
+    prefs.setDirectFallback(value);
+    try {
+      // Part of the core config, so restart to apply.
+      await context.read<XController>().restart();
+    } catch (e) {
+      logger.e('setDirectFallback error', error: e);
+      if (mounted) setState(() => _enabled = !value);
+      prefs.setDirectFallback(!value);
+      snack(rootLocalizations()?.failedToChangeDirectFallback);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.directFallback,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            Switch(value: _enabled, onChanged: _onChanged),
+          ],
+        ),
+        const Gap(10),
+        Text(
+          l10n.directFallbackDesc,
           style: Theme.of(context).textTheme.bodySmall!.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),

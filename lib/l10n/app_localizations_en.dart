@@ -1482,6 +1482,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToChangeDnsHijack => 'Failed to change DNS hijack setting';
 
   @override
+  String get directFallback => 'Direct Connection Fallback';
+
+  @override
+  String get directFallbackDesc => 'When a direct connection to an IP has not connected after 3 seconds, also connect to its domain and use whichever connects first. Reconnects the VPN';
+
+  @override
+  String get failedToChangeDirectFallback => 'Failed to change direct connection fallback setting';
+
+  @override
   String get balanceMode => 'Balance Mode';
 
   @override
@@ -2188,7 +2197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelled => 'Cancelled';
 
   @override
-  String get dataRefresh => 'Data Refresh';
+  String get dataRefresh => 'Refresh';
 
   @override
   String get renewalDate => 'Renewal';

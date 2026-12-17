@@ -1362,7 +1362,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyAaaaWithoutIpv6 => 'IPv6 DNS 返回空结果';
 
   @override
-  String get emptyAaaaWithoutIpv6Desc => '当根据域名路由到的节点不支持 IPv6 时，对其 IPv6（AAAA）DNS 查询返回空结果，使应用直接使用 IPv4';
+  String get emptyAaaaWithoutIpv6Desc => '当根据域名路由到的节点不支持 IPv6 时，对该域名 IPv6（AAAA）DNS 查询返回空结果，使应用直接使用 IPv4';
 
   @override
   String failedToCreateAllFirstLaunch(String value) {
@@ -1430,6 +1430,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get failedToChangeDnsHijack => '更改DNS劫持设置失败';
+
+  @override
+  String get directFallback => '直连回退';
+
+  @override
+  String get directFallbackDesc => '直连某个IP在3秒内未成功时，同时连接其域名，使用先连接成功的那个。切换后会重新连接';
+
+  @override
+  String get failedToChangeDirectFallback => '更改直连回退设置失败';
 
   @override
   String get balanceMode => '均衡模式';
@@ -2138,7 +2147,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cancelled => '不续订';
 
   @override
-  String get dataRefresh => '数据刷新';
+  String get dataRefresh => '刷新节点';
 
   @override
   String get renewalDate => '续订日期';

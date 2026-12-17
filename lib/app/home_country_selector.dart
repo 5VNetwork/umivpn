@@ -846,13 +846,13 @@ class _CountryTabState extends State<_CountryTab>
       onTest: index == 0 ? null : () => widget.onTest(country),
       onTap: currentUnavailable
           ? null
-          : () async {
+          : () {
               if (!isCurrent || widget.selectingByServer) {
                 widget.onRememberCountry(country);
-                await context.read<ChoiceCubit>().changeCountry(country);
-              }
-              if (context.mounted) {
-                Navigator.pop(context);
+                final cubit = context.read<ChoiceCubit>();
+                _closeSheetThen(context, () => cubit.changeCountry(country));
+              } else {
+                _closeSheetThen(context, null);
               }
             },
     );
@@ -981,15 +981,12 @@ class _ServerTabState extends State<_ServerTab>
       onTest: unavailable ? null : () => widget.onTest(server.serverId),
       onTap: unavailable
           ? null
-          : () async {
-              if (!isCurrent) {
-                await context.read<ChoiceCubit>().changeServerId(
-                  server.serverId,
-                );
-              }
-              if (context.mounted) {
-                Navigator.pop(context);
-              }
+          : () {
+              final cubit = context.read<ChoiceCubit>();
+              _closeSheetThen(
+                context,
+                isCurrent ? null : () => cubit.changeServerId(server.serverId),
+              );
             },
     );
   }
@@ -1166,18 +1163,27 @@ class _HandlerTabState extends State<_HandlerTab>
           : () => widget.onTest(handler.tag, handler.serverId),
       onTap: unavailable
           ? null
-          : () async {
-              if (!isCurrent) {
-                await context.read<ChoiceCubit>().changeHandlerTag(
-                      handler.tag,
-                    );
-              }
-              if (context.mounted) {
-                Navigator.pop(context);
-              }
+          : () {
+              final cubit = context.read<ChoiceCubit>();
+              _closeSheetThen(
+                context,
+                isCurrent ? null : () => cubit.changeHandlerTag(handler.tag),
+              );
             },
     );
   }
+}
+
+/// Closes the location sheet, then starts [change] without waiting for it.
+///
+/// It closes the sheet only while the sheet is the top route. A second tap
+/// during the closing animation would otherwise pop the home route too,
+/// which leaves a black screen.
+void _closeSheetThen(BuildContext context, Future<void> Function()? change) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isCurrent) return;
+  Navigator.pop(context);
+  if (change != null) unawaited(change());
 }
 
 class _SelectionTile extends StatelessWidget {

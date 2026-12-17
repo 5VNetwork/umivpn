@@ -1482,6 +1482,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get failedToChangeDnsHijack => 'Не удалось изменить настройку перехвата DNS';
 
   @override
+  String get directFallback => 'Резервное прямое подключение';
+
+  @override
+  String get directFallbackDesc => 'Если прямое подключение к IP не установлено за 3 секунды, также подключаться к его домену и использовать соединение, установленное первым. VPN будет переподключён';
+
+  @override
+  String get failedToChangeDirectFallback => 'Не удалось изменить настройку резервного прямого подключения';
+
+  @override
   String get balanceMode => 'Режим балансировки';
 
   @override

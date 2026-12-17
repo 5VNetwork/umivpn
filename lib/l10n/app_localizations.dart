@@ -77,14 +77,17 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2764,6 +2767,24 @@ abstract class AppLocalizations {
   /// **'Failed to change DNS hijack setting'**
   String get failedToChangeDnsHijack;
 
+  /// No description provided for @directFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Connection Fallback'**
+  String get directFallback;
+
+  /// No description provided for @directFallbackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When a direct connection to an IP has not connected after 3 seconds, also connect to its domain and use whichever connects first. Reconnects the VPN'**
+  String get directFallbackDesc;
+
+  /// No description provided for @failedToChangeDirectFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change direct connection fallback setting'**
+  String get failedToChangeDirectFallback;
+
   /// No description provided for @balanceMode.
   ///
   /// In en, this message translates to:
@@ -4123,7 +4144,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataRefresh.
   ///
   /// In en, this message translates to:
-  /// **'Data Refresh'**
+  /// **'Refresh'**
   String get dataRefresh;
 
   /// No description provided for @renewalDate.

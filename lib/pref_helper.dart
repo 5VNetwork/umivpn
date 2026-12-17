@@ -369,7 +369,7 @@ extension PrefHelperExtension on SharedPreferences {
   /// If true, FakeDNS answers A/AAAA queries of all domains, not only the
   /// domains that go proxy. Takes effect on next config build.
   bool get fakeDnsAllDomains {
-    return getBool('fakeDnsAllDomains') ?? false;
+    return getBool('fakeDnsAllDomains') ?? true;
   }
 
   void setFakeDnsAllDomains(bool enable) {
@@ -385,6 +385,17 @@ extension PrefHelperExtension on SharedPreferences {
 
   void setHijackAllDns(bool enable) {
     setBool('hijackAllDns', enable);
+  }
+
+  /// If true, a direct (freedom) dial to an ip that has not succeeded after
+  /// 3 seconds also dials the sniffed domain and uses whichever connects
+  /// first. Takes effect on next config build.
+  bool get directFallback {
+    return getBool('directFallback') ?? true;
+  }
+
+  void setDirectFallback(bool enable) {
+    setBool('directFallback', enable);
   }
 
   bool get hysteriaRejectQuic {
