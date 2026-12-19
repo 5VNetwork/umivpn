@@ -12,8 +12,8 @@ import 'package:umivpn/utils/logger.dart';
 const appStoreId = '6744701950';
 const microsoftStoreId = isWinStore ? '9N9HJP6DB31L' : 'XP8K2L3DJ2716V';
 
-/// Prompts for an App Store / Play Store / Microsoft Store review after the
-/// user has had the app installed for a while.
+/// Prompts for an App Store / Play Store / Microsoft Store review only after
+/// the user has had the app installed for a while. Never during onboarding.
 ///
 /// On Android / iOS / macOS: platform-native in-app review UI.
 /// On Windows: a custom dialog that can open the Microsoft Store listing,
@@ -35,23 +35,16 @@ class ReviewPrompt {
     unawaited(maybeRequestReview(context));
   }
 
-  /// Call once at app start so install age can be measured.
+  /// Records the first open time. Always the real current time: never
+  /// backdate, so a fresh install can never be prompted during onboarding.
   void ensureFirstOpenRecorded() {
     if (_pref.firstOpenAt != null) return;
-
-    // Existing installs already past onboarding: skip the waiting period so a
-    // review can appear on the next eligible open after update.
-    if (_pref.hasShownWelcome) {
-      _pref.setFirstOpenAt(
-        DateTime.now().subtract(const Duration(days: minDaysSinceFirstOpen)),
-      );
-    } else {
-      _pref.setFirstOpenAt(DateTime.now());
-    }
+    _pref.setFirstOpenAt(DateTime.now());
   }
 
   bool _isEligible() {
     if (_pref.lastReviewPromptAt != null) return false;
+    if (!_pref.hasShownWelcome) return false;
 
     final firstOpen = _pref.firstOpenAt;
     if (firstOpen == null) return false;
