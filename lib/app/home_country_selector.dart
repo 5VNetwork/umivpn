@@ -187,6 +187,7 @@ class _LocationSheetState extends State<_LocationSheet>
     with SingleTickerProviderStateMixin {
   static const _sortModeKey = 'locationSortMode';
   static const _sortBySpeedKey = 'locationSortBySpeed';
+  static const _speedTestInfoDismissedKey = 'speedTestInfoDismissed';
 
   late final TabController _tabController;
   final _countryTabKey = GlobalKey<_CountryTabState>();
@@ -197,6 +198,7 @@ class _LocationSheetState extends State<_LocationSheet>
   bool _fetchOnce = false;
   bool _testingAllLatency = false;
   bool _testingAllSpeed = false;
+  bool _showSpeedTestInfoBanner = false;
   _LocationSortMode _sortMode = _LocationSortMode.none;
   final Set<String> _testingCountries = {};
   final Set<int> _testingServers = {};
@@ -338,8 +340,16 @@ class _LocationSheetState extends State<_LocationSheet>
     }
   }
 
+  void _dismissSpeedTestInfoBanner() {
+    setState(() => _showSpeedTestInfoBanner = false);
+    _pref?.setBool(_speedTestInfoDismissedKey, true);
+  }
+
   Future<void> _runSpeedTest() async {
     if (_testingAllSpeed) return;
+    if (!(_pref?.getBool(_speedTestInfoDismissedKey) ?? false)) {
+      setState(() => _showSpeedTestInfoBanner = true);
+    }
     final fetchResultJson = await _readFetchResultJson();
     if (fetchResultJson == null || fetchResultJson.isEmpty) return;
     setState(() => _testingAllSpeed = true);
@@ -570,6 +580,48 @@ class _LocationSheetState extends State<_LocationSheet>
             ],
           ),
           const SizedBox(height: 8),
+          if (_showSpeedTestInfoBanner)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+              decoration: BoxDecoration(
+                color: colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.speedTestInfo,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 18,
+                    onPressed: _dismissSpeedTestInfoBanner,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Flexible(
             child: ListenableBuilder(
               listenable: HandlerResultsStore.instance,

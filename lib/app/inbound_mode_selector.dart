@@ -66,9 +66,8 @@ class InboundModeSelector extends StatelessWidget {
                           top: Radius.circular(20),
                         ),
                       ),
-                      builder: (ctx) => const SafeArea(
-                        child: _InboundModeList(),
-                      ),
+                      builder: (ctx) =>
+                          const SafeArea(child: _InboundModeList()),
                     );
                   },
             child: Container(
@@ -124,7 +123,8 @@ class InboundModeSelector extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           isChanging
-                              ? AppLocalizations.of(context)!.changingInboundMode
+                              ? AppLocalizations.of(context)!
+                                    .changingInboundMode
                               : controller.currentMode.toLocalString(context),
                           style: TextStyle(
                             color: isChanging
@@ -250,42 +250,47 @@ class _InboundModeList extends StatelessWidget {
                           )
                         : null,
                   ),
-                  child: ListTile(
-                    enabled: !isChanging,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    title: Text(
-                      mode.toLocalString(context),
-                      style: TextStyle(
-                        color: titleColor,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        fontSize: 15,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ),
-                    subtitle: Text(
-                      mode.description(context),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: subtitleColor,
+                      enabled: !isChanging,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
+                      title: Text(
+                        mode.toLocalString(context),
+                        style: TextStyle(
+                          color: titleColor,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontSize: 15,
+                        ),
+                      ),
+                      subtitle: Text(
+                        mode.description(context),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: subtitleColor),
+                      ),
+                      trailing: isSelected
+                          ? Icon(
+                              Icons.check_circle_rounded,
+                              color: isChanging
+                                  ? colorScheme.primary.withOpacity(0.45)
+                                  : colorScheme.primary,
+                              size: 24,
+                            )
+                          : null,
+                      onTap: isChanging
+                          ? null
+                          : () async {
+                              await _changeMode(context, mode);
+                            },
                     ),
-                    trailing: isSelected
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            color: isChanging
-                                ? colorScheme.primary.withOpacity(0.45)
-                                : colorScheme.primary,
-                            size: 24,
-                          )
-                        : null,
-                    onTap: isChanging
-                        ? null
-                        : () async {
-                            await _changeMode(context, mode);
-                          },
                   ),
                 );
               }),

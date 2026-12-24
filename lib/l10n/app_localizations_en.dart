@@ -36,7 +36,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routing => 'Routing';
 
   @override
-  String get routingRulesHint => 'The following domains, IPs, or apps will go either directly or through the VPN tunnel as specified.';
+  String get routingRulesHint => 'Rules are checked from top to bottom, before the built-in rules of the mode. The first rule that matches decides where the traffic goes. Drag to reorder.';
 
   @override
   String get whileList => 'CN';
@@ -136,6 +136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedTest => 'Speed Test';
+
+  @override
+  String get speedTestInfo => 'The speed test result does not show your real bandwidth, since it only uses 1MB of data per test. The actual bandwidth is usually much higher. We do this to save data usage and reduce test time. You should choose the location with the highest value. If you want an accurate bandwidth measurement, please use a speed test website.';
 
   @override
   String get statusTest => 'Latency Test';
@@ -1491,6 +1494,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToChangeDirectFallback => 'Failed to change direct connection fallback setting';
 
   @override
+  String get proxyPorts => 'Local Proxy Ports';
+
+  @override
+  String get proxyPortRandom => 'Random';
+
+  @override
+  String get proxyPortFixed => 'Fixed';
+
+  @override
+  String get proxyPortRandomDesc => 'Ports of the local HTTP and SOCKS proxies in system proxy mode. Uses 10800 (HTTP) and 10801 (SOCKS); if a port is in use, a random free port is used instead';
+
+  @override
+  String get proxyPortFixedDesc => 'Ports of the local HTTP and SOCKS proxies in system proxy mode. Always uses the ports above; if a port is in use, the VPN may fail to connect. Reconnects the VPN';
+
+  @override
+  String get proxyPortsMustDiffer => 'HTTP and SOCKS ports must be different';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
   String get balanceMode => 'Balance Mode';
 
   @override
@@ -2462,4 +2486,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bindToDefaultNicDesc => 'Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing.';
+
+  @override
+  String get addRule => 'Add Rule';
+
+  @override
+  String get ruleNameLabel => 'Name (optional)';
+
+  @override
+  String get routeTo => 'Route to';
+
+  @override
+  String get matchBy => 'Match by';
+
+  @override
+  String get ruleEntriesRequired => 'Add at least one entry.';
+
+  @override
+  String get noRoutingRules => 'No rules yet. Add one, or add a domain, IP or app from the log.';
+
+  @override
+  String get ruleDomains => 'Domains';
+
+  @override
+  String get ruleIps => 'IPs';
+
+  @override
+  String get ruleApps => 'Apps';
+
+  @override
+  String get whitelistRulesHint => 'Only these apps use UmiVPN, and routing rules apply to their traffic. Changes reconnect the VPN.';
+
+  @override
+  String get whitelistVpnApps => 'Apps that use the VPN';
+
+  @override
+  String get chooseNode => 'Choose a node';
+
+  @override
+  String get ruleNodeUnavailable => 'This node is no longer in the server list. Matching connections fail until you choose another node.';
+
+  @override
+  String get ruleNodeRequiresPlan => 'Routing to a specific node requires a paid plan.';
+
+  @override
+  String get noRuleNodes => 'No nodes are available right now. Try again later.';
+
+  @override
+  String get bypassVpnApps => 'Apps that bypass the VPN';
+
+  @override
+  String get bypassVpnAppsDesc => 'These apps don\'t use UmiVPN at all, so routing rules don\'t apply to them. Changes reconnect the VPN.';
+
+  @override
+  String bypassVpnAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+      zero: 'None',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteRuleConfirm => 'Delete this rule?';
+
+  @override
+  String get noBypassVpnApps => 'No apps yet.';
+
+  @override
+  String get manageDevices => 'Manage Devices';
+
+  @override
+  String get devices => 'Devices';
+
+  @override
+  String get devicesDesc => 'Devices currently using your account. Removing a device disconnects it from the VPN servers.';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get unknownDevice => 'Unknown device';
+
+  @override
+  String get noActiveDevices => 'No active devices.';
+
+  @override
+  String get removeDevice => 'Remove device';
+
+  @override
+  String removeDeviceConfirm(String device) {
+    return 'Remove $device? It will be disconnected from the VPN.';
+  }
+
+  @override
+  String get deviceRemoved => 'Device removed';
+
+  @override
+  String get failedToLoadDevices => 'Failed to load devices';
 }

@@ -186,46 +186,54 @@ class _ModeTile extends StatelessWidget {
               )
             : null,
       ),
-      child: ListTile(
-        enabled: isSelectable,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
-        title: Text(
-          mode.toLocalString(AppLocalizations.of(context)!),
-          style: TextStyle(
-            color: titleColor,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            fontSize: 15,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            mode.description(context),
-            style: TextStyle(color: subtitleColor, fontSize: 12),
+          enabled: isSelectable,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
           ),
-        ),
-        trailing: isSelected
-            ? Icon(
-                Icons.check_circle_rounded,
-                color: isSelectable
-                    ? colorScheme.primary
-                    : colorScheme.primary.withOpacity(0.45),
-                size: 24,
-              )
-            : null,
-        onTap: isSelectable
-            ? () {
-                final currentMode =
-                    context.read<ChoiceCubit>().state.routeMode;
-                if (mode != currentMode) {
-                  context.read<ChoiceCubit>().changeRouteMode(mode);
+          title: Text(
+            mode.toLocalString(AppLocalizations.of(context)!),
+            style: TextStyle(
+              color: titleColor,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              fontSize: 15,
+            ),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              mode.description(context),
+              style: TextStyle(color: subtitleColor, fontSize: 12),
+            ),
+          ),
+          trailing: isSelected
+              ? Icon(
+                  Icons.check_circle_rounded,
+                  color: isSelectable
+                      ? colorScheme.primary
+                      : colorScheme.primary.withOpacity(0.45),
+                  size: 24,
+                )
+              : null,
+          onTap: isSelectable
+              ? () {
+                  final currentMode = context
+                      .read<ChoiceCubit>()
+                      .state
+                      .routeMode;
+                  if (mode != currentMode) {
+                    context.read<ChoiceCubit>().changeRouteMode(mode);
+                  }
+                  Navigator.pop(context);
                 }
-                Navigator.pop(context);
-              }
-            : null,
+              : null,
+        ),
       ),
     );
   }

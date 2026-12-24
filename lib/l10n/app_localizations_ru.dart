@@ -36,7 +36,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get routing => 'Маршрутизация';
 
   @override
-  String get routingRulesHint => 'The following domains, IPs, or apps will go either directly or through the VPN tunnel as specified.';
+  String get routingRulesHint => 'Правила проверяются сверху вниз, раньше встроенных правил режима. Куда пойдёт трафик, решает первое совпавшее правило. Перетащите, чтобы изменить порядок.';
 
   @override
   String get whileList => 'CN';
@@ -136,6 +136,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedTest => 'Тест скорости';
+
+  @override
+  String get speedTestInfo => 'Результат теста скорости не отражает вашу реальную пропускную способность, так как для теста используется всего 1 МБ данных. Фактическая скорость обычно значительно выше. Мы делаем так, чтобы экономить трафик и сократить время теста. Выбирайте локацию с наибольшим значением. Для точного измерения скорости воспользуйтесь сайтом для тестирования скорости.';
 
   @override
   String get statusTest => 'Тест задержки';
@@ -1491,6 +1494,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get failedToChangeDirectFallback => 'Не удалось изменить настройку резервного прямого подключения';
 
   @override
+  String get proxyPorts => 'Порты локального прокси';
+
+  @override
+  String get proxyPortRandom => 'Случайные';
+
+  @override
+  String get proxyPortFixed => 'Фиксированные';
+
+  @override
+  String get proxyPortRandomDesc => 'Порты локальных HTTP- и SOCKS-прокси в режиме системного прокси. Используются 10800 (HTTP) и 10801 (SOCKS); если порт занят, будет использован случайный свободный порт';
+
+  @override
+  String get proxyPortFixedDesc => 'Порты локальных HTTP- и SOCKS-прокси в режиме системного прокси. Всегда используются указанные выше порты; если порт занят, VPN может не подключиться. VPN будет переподключён';
+
+  @override
+  String get proxyPortsMustDiffer => 'Порты HTTP и SOCKS должны различаться';
+
+  @override
+  String get reset => 'Сбросить';
+
+  @override
   String get balanceMode => 'Режим балансировки';
 
   @override
@@ -2462,4 +2486,107 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bindToDefaultNicDesc => 'Привязать тесты узлов и API-трафик к сетевому интерфейсу по умолчанию. Отключите, если тесты узлов не работают. После изменения перезапустите приложение.';
+
+  @override
+  String get addRule => 'Добавить правило';
+
+  @override
+  String get ruleNameLabel => 'Название (необязательно)';
+
+  @override
+  String get routeTo => 'Направить';
+
+  @override
+  String get matchBy => 'Сопоставлять по';
+
+  @override
+  String get ruleEntriesRequired => 'Добавьте хотя бы одну запись.';
+
+  @override
+  String get noRoutingRules => 'Правил пока нет. Добавьте правило или добавьте домен, IP или приложение из журнала.';
+
+  @override
+  String get ruleDomains => 'Домены';
+
+  @override
+  String get ruleIps => 'IP-адреса';
+
+  @override
+  String get ruleApps => 'Приложения';
+
+  @override
+  String get whitelistRulesHint => 'UmiVPN используют только эти приложения, и правила маршрутизации применяются к их трафику. После изменений VPN переподключится.';
+
+  @override
+  String get whitelistVpnApps => 'Приложения, использующие VPN';
+
+  @override
+  String get chooseNode => 'Выберите узел';
+
+  @override
+  String get ruleNodeUnavailable => 'Этого узла больше нет в списке серверов. Пока вы не выберете другой узел, подходящие соединения не будут работать.';
+
+  @override
+  String get ruleNodeRequiresPlan => 'Маршрутизация через конкретный узел доступна на платном тарифе.';
+
+  @override
+  String get noRuleNodes => 'Сейчас нет доступных узлов. Попробуйте позже.';
+
+  @override
+  String get bypassVpnApps => 'Приложения в обход VPN';
+
+  @override
+  String get bypassVpnAppsDesc => 'Эти приложения совсем не используют UmiVPN, поэтому правила маршрутизации к ним не применяются. После изменений VPN переподключится.';
+
+  @override
+  String bypassVpnAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count приложения',
+      many: '$count приложений',
+      few: '$count приложения',
+      one: '$count приложение',
+      zero: 'Нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteRuleConfirm => 'Удалить это правило?';
+
+  @override
+  String get noBypassVpnApps => 'Приложений пока нет.';
+
+  @override
+  String get manageDevices => 'Управление устройствами';
+
+  @override
+  String get devices => 'Устройства';
+
+  @override
+  String get devicesDesc => 'Устройства, использующие ваш аккаунт. Удалённое устройство отключается от VPN-серверов.';
+
+  @override
+  String get thisDevice => 'Это устройство';
+
+  @override
+  String get unknownDevice => 'Неизвестное устройство';
+
+  @override
+  String get noActiveDevices => 'Нет активных устройств.';
+
+  @override
+  String get removeDevice => 'Удалить устройство';
+
+  @override
+  String removeDeviceConfirm(String device) {
+    return 'Удалить $device? Оно будет отключено от VPN.';
+  }
+
+  @override
+  String get deviceRemoved => 'Устройство удалено';
+
+  @override
+  String get failedToLoadDevices => 'Не удалось загрузить устройства';
 }

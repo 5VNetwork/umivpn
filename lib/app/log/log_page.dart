@@ -8,6 +8,9 @@ import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import 'package:tm/advanced_routing_rules.dart' show ruleHandlerTagPrefix;
+import 'package:tm/fetch_result_provider.dart';
 import 'package:tm/protos/vx/common/geo/geo.pb.dart';
 import 'package:tm/protos/vx/router/router.pb.dart';
 import 'package:tm/x_controller.dart';
@@ -16,6 +19,7 @@ import 'package:umivpn/app/log/log_bloc.dart';
 import 'package:umivpn/app/log/log_routing_helper.dart';
 import 'package:umivpn/common/common.dart';
 import 'package:umivpn/common/extension.dart';
+import 'package:umivpn/features/routing/ui/rule_handler_picker.dart';
 import 'package:umivpn/l10n/app_localizations.dart';
 import 'package:umivpn/utils/logger.dart';
 
@@ -202,15 +206,15 @@ class _LogPageState extends State<LogPage> {
                     ),
                     const Gap(5),
                     FilterChip(
-                      checkmarkColor: Theme.of(
-                        context,
-                      ).colorScheme.onErrorContainer,
-                      selectedColor: Theme.of(
-                        context,
-                      ).colorScheme.errorContainer,
-                      surfaceTintColor: Theme.of(
-                        context,
-                      ).colorScheme.errorContainer,
+                      checkmarkColor: Theme.of(context)
+                          .colorScheme
+                          .onErrorContainer,
+                      selectedColor: Theme.of(context)
+                          .colorScheme
+                          .errorContainer,
+                      surfaceTintColor: Theme.of(context)
+                          .colorScheme
+                          .errorContainer,
                       selected: state.filter.showReject,
                       onSelected: (v) => context.read<LogBloc>().add(
                         const RejectPressedEvent(),
@@ -272,7 +276,9 @@ class _LogPageState extends State<LogPage> {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Text(AppLocalizations.of(context)!.showRealtimeLogs),
+                      child: Text(
+                        AppLocalizations.of(context)!.showRealtimeLogs,
+                      ),
                     ),
                   );
                 }
@@ -324,9 +330,8 @@ class _LogPageState extends State<LogPage> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.showSessionOngoingIndicator),
                 value: state.showSessionOngoing,
-                onChanged: (v) => context.read<LogBloc>().add(
-                  SessionOngoingPressedEvent(v),
-                ),
+                onChanged: (v) =>
+                    context.read<LogBloc>().add(SessionOngoingPressedEvent(v)),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -412,6 +417,48 @@ class _LogListState extends State<LogList> {
   XLog? _lastLog;
   late Chip _proxyChip;
   late Chip _rejectChip;
+
+  /// Node titles by node tag, for sessions sent to a node by a user rule.
+  /// Rebuilt when the server list changes.
+  FetchResult? _nodeTitlesOf;
+  final Map<String, String> _nodeTitles = {};
+
+  /// The node a session went to, or null if it did not go to a node by a
+  /// user rule. Unknown nodes are shown by their tag.
+  String? _nodeTitle(SessionInfo session) {
+    if (!session.tag.startsWith(ruleHandlerTagPrefix)) {
+      return null;
+    }
+    final tag = session.tag.substring(ruleHandlerTagPrefix.length);
+    final fetchResult = context.read<FetchResultProvider>().fetchResult;
+    if (!identical(fetchResult, _nodeTitlesOf)) {
+      _nodeTitlesOf = fetchResult;
+      _nodeTitles.clear();
+    }
+    return _nodeTitles[tag] ??=
+        resolveRuleHandlerOption(context, fetchResult, tag)?.title ?? tag;
+  }
+
+  Widget _nodeChip(String title) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(right: 5),
+      child: Chip(
+        side: const BorderSide(color: Colors.transparent),
+        shape: chipBorderRadius,
+        padding: const EdgeInsets.symmetric(horizontal: 0),
+        backgroundColor: scheme.tertiaryContainer,
+        label: Text(
+          title,
+          style: Theme.of(context).textTheme.labelLarge!.copyWith(
+            fontWeight: FontWeight.w500,
+            color: scheme.onTertiaryContainer,
+          ),
+        ),
+      ),
+    );
+  }
+
   final double extent = desktopPlatforms ? 36 : 40;
 
   @override
@@ -524,10 +571,8 @@ class _LogListState extends State<LogList> {
       children: [
         Text(
           AppLocalizations.of(context)!.selector,
-          style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-            color: XBlue,
-            fontWeight: FontWeight.w500,
-          ),
+          style: Theme.of(context).textTheme.bodyLarge!
+              .copyWith(color: XBlue, fontWeight: FontWeight.w500),
         ),
         const Gap(10),
         Text("Proxy"),
@@ -564,9 +609,8 @@ class _LogListState extends State<LogList> {
             padding: const EdgeInsets.only(bottom: 8, left: 16, right: 16),
             child: Text(
               sessionInfo.error,
-              style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: Theme.of(context).textTheme.bodyLarge!
+                  .copyWith(color: Theme.of(context).colorScheme.error),
             ),
           ),
         if (sessionInfo.up != null)
@@ -576,10 +620,8 @@ class _LogListState extends State<LogList> {
               children: [
                 Text(
                   AppLocalizations.of(context)!.trafficStats,
-                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    color: XBlue,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge!
+                      .copyWith(color: XBlue, fontWeight: FontWeight.w500),
                 ),
                 const Gap(5),
                 const Icon(Icons.arrow_upward_rounded, size: 18),
@@ -627,9 +669,8 @@ class _LogListState extends State<LogList> {
                 padding: const EdgeInsets.only(left: 16),
                 child: Text(
                   AppLocalizations.of(context)!.ipToDomainDesc,
-                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: Theme.of(context).colorScheme.outline),
                 ),
               ),
             ],
@@ -645,6 +686,21 @@ class _LogListState extends State<LogList> {
             sessionInfo.appName,
             isDirect: isDirect,
             showTrailing: showTrailing,
+          ),
+        if (_nodeTitle(sessionInfo) case final node?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+            child: Row(
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.node,
+                  style: Theme.of(context).textTheme.bodyLarge!
+                      .copyWith(color: XBlue, fontWeight: FontWeight.w500),
+                ),
+                const Gap(10),
+                Flexible(child: Text(node)),
+              ],
+            ),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
@@ -690,10 +746,8 @@ class _LogListState extends State<LogList> {
                   children: [
                     Text(
                       AppLocalizations.of(context)!.network,
-                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                        color: XBlue,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: Theme.of(context).textTheme.bodyLarge!
+                          .copyWith(color: XBlue, fontWeight: FontWeight.w500),
                     ),
                     const Gap(5),
                     Text(sessionInfo.network!),
@@ -709,10 +763,8 @@ class _LogListState extends State<LogList> {
               children: [
                 Text(
                   AppLocalizations.of(context)!.network,
-                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    color: XBlue,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge!
+                      .copyWith(color: XBlue, fontWeight: FontWeight.w500),
                 ),
                 const Gap(5),
                 Text(sessionInfo.network!),
@@ -727,10 +779,8 @@ class _LogListState extends State<LogList> {
               children: [
                 Text(
                   AppLocalizations.of(context)!.source,
-                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    color: XBlue,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge!
+                      .copyWith(color: XBlue, fontWeight: FontWeight.w500),
                 ),
                 const Gap(10),
                 Text(sessionInfo.source!),
@@ -907,17 +957,14 @@ class _LogListState extends State<LogList> {
     bool isDirect = false,
     bool showTrailing = true,
   }) {
-    bool domainAdded = false;
     bool vpnBlockAdded = false;
     return ListTile(
       title: Row(
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: XBlue,
-              fontWeight: FontWeight.w500,
-            ),
+            style: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: XBlue, fontWeight: FontWeight.w500),
           ),
           const Gap(10),
         ],
@@ -963,42 +1010,23 @@ class _LogListState extends State<LogList> {
                             },
                     ),
                     Gap(5),
-                    IconButton.filledTonal(
-                      icon: domainAdded
-                          ? const Icon(Icons.check_rounded, size: 18)
-                          : const Icon(Icons.add_rounded, size: 18),
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      padding: EdgeInsets.zero,
-                      onPressed: domainAdded
-                          ? null
-                          : () async {
-                              final xController = context.read<XController>();
-                              List<String> domains = [];
-                              if (domain.contains(',')) {
-                                domains = domain.split(',');
-                              } else {
-                                domains.add(domain);
-                              }
-                              final logRoutingHelper = LogRoutingHelper(
-                                pref: context.read<SharedPreferences>(),
-                                xController: xController,
-                              );
-                              for (var domain in domains) {
-                                if (isDomain(domain)) {
-                                  await logRoutingHelper.addDomain(
-                                    direct: !isDirect,
-                                    type: Domain_Type.RootDomain,
-                                    value: domain,
-                                  );
-                                }
-                              }
-                              setState(() {
-                                domainAdded = true;
-                              });
-                            },
+                    _AddRuleButton(
+                      onAdd: () async {
+                        final xController = context.read<XController>();
+                        final domains = domain.contains(',')
+                            ? domain.split(',')
+                            : [domain];
+                        final logRoutingHelper = LogRoutingHelper(
+                          pref: context.read<SharedPreferences>(),
+                          xController: xController,
+                        );
+                        // one rule for all sniffed domains
+                        await logRoutingHelper.addDomains(
+                          direct: !isDirect,
+                          type: Domain_Type.RootDomain,
+                          values: domains.where(isDomain).toList(),
+                        );
+                      },
                     ),
                   ],
                 );
@@ -1013,7 +1041,6 @@ class _LogListState extends State<LogList> {
     bool showTrailing = true,
     String resolver = '',
   }) {
-    bool domainAdded = false;
     bool vpnBlockAdded = false;
     final isDomainDestination = isDomain(destination);
     final destinationTextStyle = Theme.of(context).textTheme.bodyLarge;
@@ -1023,10 +1050,8 @@ class _LogListState extends State<LogList> {
         children: [
           Text(
             AppLocalizations.of(context)!.address,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: XBlue,
-              fontWeight: FontWeight.w500,
-            ),
+            style: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: XBlue, fontWeight: FontWeight.w500),
           ),
           const Gap(10),
         ],
@@ -1038,9 +1063,8 @@ class _LogListState extends State<LogList> {
                 dst,
                 Text(
                   'DNS: $resolver',
-                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: Theme.of(context).colorScheme.outline),
                 ),
               ],
             )
@@ -1087,46 +1111,29 @@ class _LogListState extends State<LogList> {
                               },
                       ),
                     Gap(5),
-                    IconButton.filledTonal(
-                      icon: domainAdded
-                          ? const Icon(Icons.check_rounded, size: 18)
-                          : const Icon(Icons.add_rounded, size: 18),
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
-                      ),
-                      padding: EdgeInsets.zero,
-                      onPressed: domainAdded
-                          ? null
-                          : () async {
-                              try {
-                                final xController = context.read<XController>();
-                                final logRoutingHelper = LogRoutingHelper(
-                                  pref: context.read<SharedPreferences>(),
-                                  xController: xController,
-                                );
-                                if (isDomainDestination) {
-                                  await logRoutingHelper.addDomain(
-                                    direct: !isDirect,
-                                    type: Domain_Type.RootDomain,
-                                    value: destination,
-                                  );
-                                } else {
-                                  final normalizedIp = normalizeIp(destination);
-                                  if (isValidIp(normalizedIp)) {
-                                    await logRoutingHelper.addIp(
-                                      direct: !isDirect,
-                                      cidr: ipToCidrString(normalizedIp),
-                                    );
-                                  }
-                                }
-                                setState(() {
-                                  domainAdded = true;
-                                });
-                              } catch (e) {
-                                logger.d('add address error', error: e);
-                              }
-                            },
+                    _AddRuleButton(
+                      onAdd: () async {
+                        final xController = context.read<XController>();
+                        final logRoutingHelper = LogRoutingHelper(
+                          pref: context.read<SharedPreferences>(),
+                          xController: xController,
+                        );
+                        if (isDomainDestination) {
+                          await logRoutingHelper.addDomain(
+                            direct: !isDirect,
+                            type: Domain_Type.RootDomain,
+                            value: destination,
+                          );
+                        } else {
+                          final normalizedIp = normalizeIp(destination);
+                          if (isValidIp(normalizedIp)) {
+                            await logRoutingHelper.addIp(
+                              direct: !isDirect,
+                              cidr: ipToCidrString(normalizedIp),
+                            );
+                          }
+                        }
+                      },
                     ),
                   ],
                 );
@@ -1140,16 +1147,13 @@ class _LogListState extends State<LogList> {
     bool isDirect = false,
     bool showTrailing = true,
   }) {
-    bool appNameAdded = false;
     return ListTile(
       title: Row(
         children: [
           Text(
             AppLocalizations.of(context)!.appKeyword,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: XBlue,
-              fontWeight: FontWeight.w500,
-            ),
+            style: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: XBlue, fontWeight: FontWeight.w500),
           ),
           const Gap(10),
         ],
@@ -1157,38 +1161,16 @@ class _LogListState extends State<LogList> {
       subtitle: Text(appName, style: Theme.of(context).textTheme.bodyLarge),
       trailing: !showTrailing
           ? null
-          : StatefulBuilder(
-              builder: (context, setState) {
-                return IconButton.filledTonal(
-                  icon: appNameAdded
-                      ? const Icon(Icons.check_rounded, size: 18)
-                      : const Icon(Icons.add_rounded, size: 18),
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                  padding: EdgeInsets.zero,
-                  onPressed: appNameAdded
-                      ? null
-                      : () async {
-                          try {
-                            final xController = context.read<XController>();
-                            final logRoutingHelper = LogRoutingHelper(
-                              pref: context.read<SharedPreferences>(),
-                              xController: xController,
-                            );
-                            await logRoutingHelper.addApp(
-                              direct: !isDirect,
-                              type: AppId_Type.Keyword,
-                              value: appName,
-                            );
-                            setState(() {
-                              appNameAdded = true;
-                            });
-                          } catch (e) {
-                            logger.d('add app name error', error: e);
-                          }
-                        },
+          : _AddRuleButton(
+              onAdd: () async {
+                final logRoutingHelper = LogRoutingHelper(
+                  pref: context.read<SharedPreferences>(),
+                  xController: context.read<XController>(),
+                );
+                await logRoutingHelper.addApp(
+                  direct: !isDirect,
+                  type: AppId_Type.Keyword,
+                  value: appName,
                 );
               },
             ),
@@ -1201,16 +1183,13 @@ class _LogListState extends State<LogList> {
     bool showTrailing = true,
     Uint8List? icon,
   }) {
-    bool appAdded = false;
     return ListTile(
       title: Row(
         children: [
           Text(
             AppLocalizations.of(context)!.app,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: XBlue,
-              fontWeight: FontWeight.w500,
-            ),
+            style: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: XBlue, fontWeight: FontWeight.w500),
           ),
           const Gap(10),
         ],
@@ -1229,38 +1208,16 @@ class _LogListState extends State<LogList> {
       ),
       trailing: !showTrailing
           ? null
-          : StatefulBuilder(
-              builder: (context, setState) {
-                return IconButton.filledTonal(
-                  icon: appAdded
-                      ? const Icon(Icons.check_rounded, size: 18)
-                      : const Icon(Icons.add_rounded, size: 18),
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                  padding: EdgeInsets.zero,
-                  onPressed: appAdded
-                      ? null
-                      : () async {
-                          try {
-                            final xController = context.read<XController>();
-                            final logRoutingHelper = LogRoutingHelper(
-                              pref: context.read<SharedPreferences>(),
-                              xController: xController,
-                            );
-                            await logRoutingHelper.addApp(
-                              direct: !isDirect,
-                              type: AppId_Type.Exact,
-                              value: app,
-                            );
-                            setState(() {
-                              appAdded = true;
-                            });
-                          } catch (e) {
-                            logger.d('add exact app id error', error: e);
-                          }
-                        },
+          : _AddRuleButton(
+              onAdd: () async {
+                final logRoutingHelper = LogRoutingHelper(
+                  pref: context.read<SharedPreferences>(),
+                  xController: context.read<XController>(),
+                );
+                await logRoutingHelper.addApp(
+                  direct: !isDirect,
+                  type: AppId_Type.Exact,
+                  value: app,
                 );
               },
             ),
@@ -1277,12 +1234,10 @@ class _LogListState extends State<LogList> {
       builder: (ctx, constraints) {
         final compact = constraints.maxWidth < 400;
         final textStyle = compact
-            ? Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontFeatures: [const FontFeature.tabularFigures()],
-              )
-            : Theme.of(context).textTheme.bodyLarge!.copyWith(
-                fontFeatures: [const FontFeature.tabularFigures()],
-              );
+            ? Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(fontFeatures: [const FontFeature.tabularFigures()])
+            : Theme.of(context).textTheme.bodyLarge!
+                  .copyWith(fontFeatures: [const FontFeature.tabularFigures()]);
         // print(constraints.maxWidth);
         return BlocBuilder<LogBloc, LogState>(
           builder: (context, state) {
@@ -1315,8 +1270,12 @@ class _LogListState extends State<LogList> {
                   case SessionInfo:
                     final l = log as SessionInfo;
                     final isDirect = l.tag == 'direct';
+                    final node = _nodeTitle(l);
                     late Widget frontChip;
-                    if (l.fallbackTag != null && l.fallbackTag!.isNotEmpty) {
+                    if (node != null) {
+                      frontChip = _nodeChip(node);
+                    } else if (l.fallbackTag != null &&
+                        l.fallbackTag!.isNotEmpty) {
                       frontChip = _getSelectorChip(l.selector);
                     } else if (!isDirect) {
                       frontChip = _getSelectorChip(l.selector);
@@ -1368,9 +1327,9 @@ class _LogListState extends State<LogList> {
                                 child: Text(
                                   l.appName,
                                   style: textStyle.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
                                 ),
                               ),
@@ -1390,9 +1349,9 @@ class _LogListState extends State<LogList> {
                                         ],
                                       )
                                       .copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.secondary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .secondary,
                                       ),
                                 ),
                               ),
@@ -1418,9 +1377,9 @@ class _LogListState extends State<LogList> {
                                   fontSize: 8,
                                 )
                                 .copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.secondary,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondary,
                                 ),
                           ),
                         ],
@@ -1545,4 +1504,49 @@ class _LogListState extends State<LogList> {
   }
 
   // one of tag and name must be not null
+}
+
+/// Adds a routing rule from the log. Shows a spinner while the rule is saved
+/// (and applied), then a check mark. On failure it can be tapped again.
+class _AddRuleButton extends StatefulWidget {
+  const _AddRuleButton({required this.onAdd});
+
+  final Future<void> Function() onAdd;
+
+  @override
+  State<_AddRuleButton> createState() => _AddRuleButtonState();
+}
+
+class _AddRuleButtonState extends State<_AddRuleButton> {
+  bool _busy = false;
+  bool _added = false;
+
+  Future<void> _add() async {
+    setState(() => _busy = true);
+    try {
+      await widget.onAdd();
+      _added = true;
+    } catch (e) {
+      logger.d('add routing rule from log error', error: e);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton.filledTonal(
+      icon: _busy
+          ? const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(_added ? Icons.check_rounded : Icons.add_rounded, size: 18),
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      padding: EdgeInsets.zero,
+      onPressed: _busy || _added ? null : _add,
+    );
+  }
 }

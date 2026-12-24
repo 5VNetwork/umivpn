@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_common/common.dart' show desktopPlatform;
 import 'package:flutter_common/util/country.dart';
 import 'package:flutter_common/widgets/app_bar.dart';
 import 'package:gap/gap.dart';
@@ -212,6 +214,18 @@ class GeneralSettingPage extends StatelessWidget {
               ),
               child: DirectFallbackSetting(),
             ),
+            if (desktopPlatform) ...const [
+              Divider(),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: 10,
+                  bottom: 10,
+                  left: 16,
+                  right: 16,
+                ),
+                child: ProxyPortSetting(),
+              ),
+            ],
             const Divider(),
             const Padding(
               padding: EdgeInsets.only(
@@ -709,6 +723,186 @@ class _DirectFallbackSettingState extends State<DirectFallbackSetting> {
         const Gap(10),
         Text(
           l10n.directFallbackDesc,
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ProxyPortSetting extends StatefulWidget {
+  const ProxyPortSetting({super.key});
+
+  @override
+  State<ProxyPortSetting> createState() => _ProxyPortSettingState();
+}
+
+class _ProxyPortSettingState extends State<ProxyPortSetting> {
+  late final TextEditingController _httpController;
+  late final TextEditingController _socksController;
+  late int _savedHttp;
+  late int _savedSocks;
+  late bool _fixed;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final prefs = context.read<SharedPreferences>();
+    _fixed = prefs.proxyPortFixed;
+    _savedHttp = prefs.httpProxyPort;
+    _savedSocks = prefs.socksProxyPort;
+    _httpController = TextEditingController(text: '$_savedHttp')
+      ..addListener(_onTextChanged);
+    _socksController = TextEditingController(text: '$_savedSocks')
+      ..addListener(_onTextChanged);
+  }
+
+  @override
+  void dispose() {
+    _httpController.dispose();
+    _socksController.dispose();
+    super.dispose();
+  }
+
+  void _onTextChanged() => setState(() => _error = null);
+
+  int? _parse(String text) {
+    final port = int.tryParse(text.trim());
+    if (port == null || port < 1 || port > 65535) return null;
+    return port;
+  }
+
+  bool get _dirty =>
+      _httpController.text.trim() != '$_savedHttp' ||
+      _socksController.text.trim() != '$_savedSocks';
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
+    final http = _parse(_httpController.text);
+    final socks = _parse(_socksController.text);
+    if (http == null || socks == null) {
+      setState(() => _error = l10n.invalidPort);
+      return;
+    }
+    if (http == socks) {
+      setState(() => _error = l10n.proxyPortsMustDiffer);
+      return;
+    }
+    final prefs = context.read<SharedPreferences>();
+    prefs.setHttpProxyPort(http);
+    prefs.setSocksProxyPort(socks);
+    setState(() {
+      _savedHttp = http;
+      _savedSocks = socks;
+    });
+    await _restart();
+  }
+
+  Future<void> _onModeSelected(bool? fixed) async {
+    if (fixed == null || fixed == _fixed) return;
+    context.read<SharedPreferences>().setProxyPortFixed(fixed);
+    setState(() {
+      _fixed = fixed;
+      _error = null;
+    });
+    await _restart();
+  }
+
+  /// Ports only matter in system proxy mode, so restart only then.
+  Future<void> _restart() async {
+    final prefs = context.read<SharedPreferences>();
+    if (prefs.inboundMode != InboundMode.systemProxy) return;
+    final xController = context.read<XController>();
+    setState(() => _saving = true);
+    try {
+      await xController.restart();
+    } catch (e) {
+      logger.e('setProxyPort error', error: e);
+      await xController.stop();
+    }
+    if (mounted) setState(() => _saving = false);
+  }
+
+  void _reset() {
+    _httpController.text = '$defaultHttpProxyPort';
+    _socksController.text = '$defaultSocksProxyPort';
+  }
+
+  Widget _portField(TextEditingController controller, String label) {
+    return SizedBox(
+      width: 140,
+      child: TextField(
+        controller: controller,
+        enabled: !_saving,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(5),
+        ],
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          isDense: true,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.proxyPorts, style: Theme.of(context).textTheme.bodyLarge),
+        const Gap(10),
+        DropdownMenu<bool>(
+          key: ValueKey(_fixed),
+          initialSelection: _fixed,
+          enabled: !_saving,
+          requestFocusOnTap: false,
+          dropdownMenuEntries: [
+            DropdownMenuEntry(value: false, label: l10n.proxyPortRandom),
+            DropdownMenuEntry(value: true, label: l10n.proxyPortFixed),
+          ],
+          onSelected: _onModeSelected,
+        ),
+        if (_fixed) ...[
+          const Gap(10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _portField(_httpController, 'HTTP'),
+              _portField(_socksController, 'SOCKS'),
+              FilledButton(
+                onPressed: _saving || !_dirty ? null : _save,
+                child: Text(l10n.save),
+              ),
+              TextButton(
+                onPressed: _saving ? null : _reset,
+                child: Text(l10n.reset),
+              ),
+            ],
+          ),
+          if (_error != null) ...[
+            const Gap(6),
+            Text(
+              _error!,
+              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
+        ],
+        const Gap(10),
+        Text(
+          _fixed ? l10n.proxyPortFixedDesc : l10n.proxyPortRandomDesc,
           style: Theme.of(context).textTheme.bodySmall!.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),

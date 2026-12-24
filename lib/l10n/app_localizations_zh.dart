@@ -36,7 +36,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routing => '路由';
 
   @override
-  String get routingRulesHint => '以下域名、IP 或应用会根据你的设置走直连/代理。';
+  String get routingRulesHint => '规则从上到下依次匹配，优先于该模式的内置规则。第一个匹配的规则决定流量去向。拖动可调整顺序。';
 
   @override
   String get whileList => '白名单';
@@ -136,6 +136,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speedTest => '速度测试';
+
+  @override
+  String get speedTestInfo => '速度测试结果并不代表真实带宽，因为每次测试仅使用 1MB 数据，实际带宽通常要高得多。这样做是为了节省流量并缩短测试时间。您应选择数值最高的位置。如需准确的带宽数据，请前往专业测速网站进行测试。';
 
   @override
   String get statusTest => '延迟测试';
@@ -1441,6 +1444,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedToChangeDirectFallback => '更改直连回退设置失败';
 
   @override
+  String get proxyPorts => '本地代理端口';
+
+  @override
+  String get proxyPortRandom => '随机';
+
+  @override
+  String get proxyPortFixed => '固定';
+
+  @override
+  String get proxyPortRandomDesc => '系统代理模式下本地 HTTP 和 SOCKS 代理的端口。使用 10800（HTTP）和 10801（SOCKS），若端口被占用，将改用随机空闲端口';
+
+  @override
+  String get proxyPortFixedDesc => '系统代理模式下本地 HTTP 和 SOCKS 代理的端口。始终使用上面设置的端口，若端口被占用，可能无法连接。保存后会重新连接';
+
+  @override
+  String get proxyPortsMustDiffer => 'HTTP 和 SOCKS 端口不能相同';
+
+  @override
+  String get reset => '重置';
+
+  @override
   String get balanceMode => '均衡模式';
 
   @override
@@ -2412,4 +2436,104 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bindToDefaultNicDesc => '将节点测试和 API 流量绑定到默认网络接口。如果遇到节点测试全部失败的问题，请关闭此选项。更改后需重启应用。';
+
+  @override
+  String get addRule => '添加规则';
+
+  @override
+  String get ruleNameLabel => '名称（可选）';
+
+  @override
+  String get routeTo => '流量去向';
+
+  @override
+  String get matchBy => '匹配方式';
+
+  @override
+  String get ruleEntriesRequired => '请至少添加一项。';
+
+  @override
+  String get noRoutingRules => '暂无规则。点击添加，或在日志中添加域名、IP或应用。';
+
+  @override
+  String get ruleDomains => '域名';
+
+  @override
+  String get ruleIps => 'IP';
+
+  @override
+  String get ruleApps => '应用';
+
+  @override
+  String get whitelistRulesHint => '只有这些应用使用 UmiVPN，分流规则作用于它们的流量。修改后 VPN 会重新连接。';
+
+  @override
+  String get whitelistVpnApps => '使用 VPN 的应用';
+
+  @override
+  String get chooseNode => '选择节点';
+
+  @override
+  String get ruleNodeUnavailable => '该节点已不在服务器列表中。在你选择其他节点前，匹配的连接将失败。';
+
+  @override
+  String get ruleNodeRequiresPlan => '分流到指定节点需要付费套餐。';
+
+  @override
+  String get noRuleNodes => '暂无可用节点，请稍后再试。';
+
+  @override
+  String get bypassVpnApps => '不使用 VPN 的应用';
+
+  @override
+  String get bypassVpnAppsDesc => '这些应用完全不使用 UmiVPN，分流规则对它们无效。修改后 VPN 会重新连接。';
+
+  @override
+  String bypassVpnAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个应用',
+      zero: '无',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteRuleConfirm => '删除此规则？';
+
+  @override
+  String get noBypassVpnApps => '暂无应用。';
+
+  @override
+  String get manageDevices => '管理设备';
+
+  @override
+  String get devices => '设备';
+
+  @override
+  String get devicesDesc => '正在使用您账户的设备。移除设备会将其从 VPN 服务器断开。';
+
+  @override
+  String get thisDevice => '本设备';
+
+  @override
+  String get unknownDevice => '未知设备';
+
+  @override
+  String get noActiveDevices => '没有活跃的设备。';
+
+  @override
+  String get removeDevice => '移除设备';
+
+  @override
+  String removeDeviceConfirm(String device) {
+    return '移除 $device？它将与 VPN 断开连接。';
+  }
+
+  @override
+  String get deviceRemoved => '设备已移除';
+
+  @override
+  String get failedToLoadDevices => '加载设备失败';
 }

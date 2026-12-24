@@ -154,7 +154,7 @@ abstract class AppLocalizations {
   /// No description provided for @routingRulesHint.
   ///
   /// In en, this message translates to:
-  /// **'The following domains, IPs, or apps will go either directly or through the VPN tunnel as specified.'**
+  /// **'Rules are checked from top to bottom, before the built-in rules of the mode. The first rule that matches decides where the traffic goes. Drag to reorder.'**
   String get routingRulesHint;
 
   /// No description provided for @whileList.
@@ -354,6 +354,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed Test'**
   String get speedTest;
+
+  /// No description provided for @speedTestInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The speed test result does not show your real bandwidth, since it only uses 1MB of data per test. The actual bandwidth is usually much higher. We do this to save data usage and reduce test time. You should choose the location with the highest value. If you want an accurate bandwidth measurement, please use a speed test website.'**
+  String get speedTestInfo;
 
   /// No description provided for @statusTest.
   ///
@@ -2785,6 +2791,48 @@ abstract class AppLocalizations {
   /// **'Failed to change direct connection fallback setting'**
   String get failedToChangeDirectFallback;
 
+  /// No description provided for @proxyPorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Proxy Ports'**
+  String get proxyPorts;
+
+  /// No description provided for @proxyPortRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get proxyPortRandom;
+
+  /// No description provided for @proxyPortFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get proxyPortFixed;
+
+  /// No description provided for @proxyPortRandomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ports of the local HTTP and SOCKS proxies in system proxy mode. Uses 10800 (HTTP) and 10801 (SOCKS); if a port is in use, a random free port is used instead'**
+  String get proxyPortRandomDesc;
+
+  /// No description provided for @proxyPortFixedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ports of the local HTTP and SOCKS proxies in system proxy mode. Always uses the ports above; if a port is in use, the VPN may fail to connect. Reconnects the VPN'**
+  String get proxyPortFixedDesc;
+
+  /// No description provided for @proxyPortsMustDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP and SOCKS ports must be different'**
+  String get proxyPortsMustDiffer;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
   /// No description provided for @balanceMode.
   ///
   /// In en, this message translates to:
@@ -4662,6 +4710,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing.'**
   String get bindToDefaultNicDesc;
+
+  /// No description provided for @addRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Rule'**
+  String get addRule;
+
+  /// No description provided for @ruleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get ruleNameLabel;
+
+  /// No description provided for @routeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Route to'**
+  String get routeTo;
+
+  /// No description provided for @matchBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Match by'**
+  String get matchBy;
+
+  /// No description provided for @ruleEntriesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one entry.'**
+  String get ruleEntriesRequired;
+
+  /// No description provided for @noRoutingRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. Add one, or add a domain, IP or app from the log.'**
+  String get noRoutingRules;
+
+  /// No description provided for @ruleDomains.
+  ///
+  /// In en, this message translates to:
+  /// **'Domains'**
+  String get ruleDomains;
+
+  /// No description provided for @ruleIps.
+  ///
+  /// In en, this message translates to:
+  /// **'IPs'**
+  String get ruleIps;
+
+  /// No description provided for @ruleApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get ruleApps;
+
+  /// No description provided for @whitelistRulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these apps use UmiVPN, and routing rules apply to their traffic. Changes reconnect the VPN.'**
+  String get whitelistRulesHint;
+
+  /// No description provided for @whitelistVpnApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps that use the VPN'**
+  String get whitelistVpnApps;
+
+  /// No description provided for @chooseNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a node'**
+  String get chooseNode;
+
+  /// No description provided for @ruleNodeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This node is no longer in the server list. Matching connections fail until you choose another node.'**
+  String get ruleNodeUnavailable;
+
+  /// No description provided for @ruleNodeRequiresPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing to a specific node requires a paid plan.'**
+  String get ruleNodeRequiresPlan;
+
+  /// No description provided for @noRuleNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'No nodes are available right now. Try again later.'**
+  String get noRuleNodes;
+
+  /// No description provided for @bypassVpnApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps that bypass the VPN'**
+  String get bypassVpnApps;
+
+  /// No description provided for @bypassVpnAppsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'These apps don\'t use UmiVPN at all, so routing rules don\'t apply to them. Changes reconnect the VPN.'**
+  String get bypassVpnAppsDesc;
+
+  /// No description provided for @bypassVpnAppsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None} =1{1 app} other{{count} apps}}'**
+  String bypassVpnAppsCount(int count);
+
+  /// No description provided for @deleteRuleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this rule?'**
+  String get deleteRuleConfirm;
+
+  /// No description provided for @noBypassVpnApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps yet.'**
+  String get noBypassVpnApps;
+
+  /// No description provided for @manageDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Devices'**
+  String get manageDevices;
+
+  /// No description provided for @devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devices;
+
+  /// No description provided for @devicesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices currently using your account. Removing a device disconnects it from the VPN servers.'**
+  String get devicesDesc;
+
+  /// No description provided for @thisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get thisDevice;
+
+  /// No description provided for @unknownDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get unknownDevice;
+
+  /// No description provided for @noActiveDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No active devices.'**
+  String get noActiveDevices;
+
+  /// No description provided for @removeDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove device'**
+  String get removeDevice;
+
+  /// No description provided for @removeDeviceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {device}? It will be disconnected from the VPN.'**
+  String removeDeviceConfirm(String device);
+
+  /// No description provided for @deviceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Device removed'**
+  String get deviceRemoved;
+
+  /// No description provided for @failedToLoadDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load devices'**
+  String get failedToLoadDevices;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

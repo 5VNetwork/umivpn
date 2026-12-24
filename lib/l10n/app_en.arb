@@ -8,7 +8,7 @@
   "about": "About",
   "version": "Version",
   "routing": "Routing",
-  "routingRulesHint": "The following domains, IPs, or apps will go either directly or through the VPN tunnel as specified.",
+  "routingRulesHint": "Rules are checked from top to bottom, before the built-in rules of the mode. The first rule that matches decides where the traffic goes. Drag to reorder.",
   "whileList": "CN",
   "gfw": "GFW",
   "proxyAll": "Proxy All",
@@ -42,6 +42,7 @@
   "preparing": "Preparing",
   "edit": "Edit",
   "speedTest": "Speed Test",
+  "speedTestInfo": "The speed test result does not show your real bandwidth, since it only uses 1MB of data per test. The actual bandwidth is usually much higher. We do this to save data usage and reduce test time. You should choose the location with the highest value. If you want an accurate bandwidth measurement, please use a speed test website.",
   "statusTest": "Latency Test",
   "selfhost": "Selfhost",
   "free": "Free",
@@ -624,6 +625,13 @@
   "directFallback": "Direct Connection Fallback",
   "directFallbackDesc": "When a direct connection to an IP has not connected after 3 seconds, also connect to its domain and use whichever connects first. Reconnects the VPN",
   "failedToChangeDirectFallback": "Failed to change direct connection fallback setting",
+  "proxyPorts": "Local Proxy Ports",
+  "proxyPortRandom": "Random",
+  "proxyPortFixed": "Fixed",
+  "proxyPortRandomDesc": "Ports of the local HTTP and SOCKS proxies in system proxy mode. Uses 10800 (HTTP) and 10801 (SOCKS); if a port is in use, a random free port is used instead",
+  "proxyPortFixedDesc": "Ports of the local HTTP and SOCKS proxies in system proxy mode. Always uses the ports above; if a port is in use, the VPN may fail to connect. Reconnects the VPN",
+  "proxyPortsMustDiffer": "HTTP and SOCKS ports must be different",
+  "reset": "Reset",
   "balanceMode": "Balance Mode",
   "balanceModeDesc": "Use multiple servers at the same time",
   "general": "General",
@@ -1021,5 +1029,49 @@
   "failedToLoadAnnouncements": "Failed to load announcements",
   "learnMore": "Learn more",
   "bindToDefaultNic": "Bind to default network",
-  "bindToDefaultNicDesc": "Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing."
+  "bindToDefaultNicDesc": "Bind node tests and API traffic to the default network interface. Turn this off if node tests fail on your device. Restart the app after changing.",
+  "addRule": "Add Rule",
+  "ruleNameLabel": "Name (optional)",
+  "routeTo": "Route to",
+  "matchBy": "Match by",
+  "ruleEntriesRequired": "Add at least one entry.",
+  "noRoutingRules": "No rules yet. Add one, or add a domain, IP or app from the log.",
+  "ruleDomains": "Domains",
+  "ruleIps": "IPs",
+  "ruleApps": "Apps",
+  "whitelistRulesHint": "Only these apps use UmiVPN, and routing rules apply to their traffic. Changes reconnect the VPN.",
+  "whitelistVpnApps": "Apps that use the VPN",
+  "chooseNode": "Choose a node",
+  "ruleNodeUnavailable": "This node is no longer in the server list. Matching connections fail until you choose another node.",
+  "ruleNodeRequiresPlan": "Routing to a specific node requires a paid plan.",
+  "noRuleNodes": "No nodes are available right now. Try again later.",
+  "bypassVpnApps": "Apps that bypass the VPN",
+  "bypassVpnAppsDesc": "These apps don't use UmiVPN at all, so routing rules don't apply to them. Changes reconnect the VPN.",
+  "bypassVpnAppsCount": "{count, plural, =0{None} =1{1 app} other{{count} apps}}",
+  "@bypassVpnAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteRuleConfirm": "Delete this rule?",
+  "noBypassVpnApps": "No apps yet.",
+  "manageDevices": "Manage Devices",
+  "devices": "Devices",
+  "devicesDesc": "Devices currently using your account. Removing a device disconnects it from the VPN servers.",
+  "thisDevice": "This device",
+  "unknownDevice": "Unknown device",
+  "noActiveDevices": "No active devices.",
+  "removeDevice": "Remove device",
+  "removeDeviceConfirm": "Remove {device}? It will be disconnected from the VPN.",
+  "deviceRemoved": "Device removed",
+  "failedToLoadDevices": "Failed to load devices",
+  "@removeDeviceConfirm": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  }
 }

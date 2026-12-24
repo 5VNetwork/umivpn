@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_common/widgets/app_bar.dart';
@@ -10,6 +11,7 @@ import 'package:umivpn/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:umivpn/auth/auth_bloc.dart';
 import 'package:umivpn/auth/user.dart';
+import 'package:umivpn/app/settings/account_devices.dart';
 import 'package:umivpn/utils/logger.dart';
 import 'package:umivpn/widgets/pro_icon.dart';
 import 'package:flutter_common/auth/auth_provider.dart';
@@ -93,7 +95,7 @@ class _AccountPageState extends State<AccountPage> {
                       ),
                     ),
                   ],
-                ),
+                ), 
                 const SizedBox(height: 16),
 
                 Center(
@@ -101,20 +103,23 @@ class _AccountPageState extends State<AccountPage> {
                     children: [
                       if (authRepo.user!.plan != SubscriptionPlan.free ||
                           !isProduction())
-                        ElevatedButton(
-                          onPressed: () {
-                            context.go('/sign-in');
-                            context.read<AuthProvider>().logOut();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .primary,
-                            foregroundColor: Theme.of(context)
-                                .colorScheme
-                                .onPrimary,
+                        Padding(
+                          padding: const EdgeInsets.only(right: 10.0),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              context.go('/sign-in');
+                              context.read<AuthProvider>().logOut();
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .primary,
+                              foregroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimary,
+                            ),
+                            child: Text(AppLocalizations.of(context)!.logout),
                           ),
-                          child: Text(AppLocalizations.of(context)!.logout),
                         ),
                       ElevatedButton(
                         onPressed: () {
@@ -163,6 +168,21 @@ class _AccountPageState extends State<AccountPage> {
                     onPressed: _showSetPasswordDialog,
                     icon: const Icon(Icons.lock_outline),
                     label: Text(AppLocalizations.of(context)!.setPassword),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => const ManageDevicesPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.devices_rounded),
+                    label: Text(AppLocalizations.of(context)!.manageDevices),
                   ),
                 ),
               ],

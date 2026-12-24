@@ -10,6 +10,9 @@ import 'package:umivpn/common/common.dart';
 import 'package:umivpn/l10n/app_localizations.dart';
 import 'package:tm/default.dart';
 
+const defaultHttpProxyPort = 10800;
+const defaultSocksProxyPort = 10801;
+
 extension PrefHelperExtension on SharedPreferences {
   bool get enableDebugLog {
     return getBool('enableDebugLog') ?? false;
@@ -311,6 +314,36 @@ extension PrefHelperExtension on SharedPreferences {
 
   void setInboundMode(InboundMode mode) {
     setInt('inboundMode', mode.index);
+  }
+
+  /// If true, the proxy inbounds in system proxy mode listen on
+  /// [httpProxyPort] and [socksProxyPort] without checking availability.
+  /// Otherwise the default ports are tried and random unused ports are used
+  /// if they are taken.
+  bool get proxyPortFixed {
+    return getBool('proxyPortFixed') ?? false;
+  }
+
+  void setProxyPortFixed(bool fixed) {
+    setBool('proxyPortFixed', fixed);
+  }
+
+  /// Local port of the http proxy inbound in fixed proxy port mode.
+  int get httpProxyPort {
+    return getInt('httpProxyPort') ?? defaultHttpProxyPort;
+  }
+
+  void setHttpProxyPort(int port) {
+    setInt('httpProxyPort', port);
+  }
+
+  /// Local port of the socks proxy inbound in fixed proxy port mode.
+  int get socksProxyPort {
+    return getInt('socksProxyPort') ?? defaultSocksProxyPort;
+  }
+
+  void setSocksProxyPort(int port) {
+    setInt('socksProxyPort', port);
   }
 
   TunConfig_TUN46Setting get tun46Setting {
